@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/runner/work/NEEACFMicro/NEEACFMicro/ci/test.py", line 84, in <module>
+    p = launch(); shot('1_open'); tap(p, 'start'); time.sleep(1); shot('2_running'); sh('cmd statusbar expand-notifications'); time.sleep(2); shot('3_notification'); sh('cmd statusbar collapse'); tap(p, 'reset')
+                                  ~~~^^^^^^^^^^^^
+  File "/home/runner/work/NEEACFMicro/NEEACFMicro/ci/test.py", line 57, in tap
+    def tap(p, i): p.js(f"document.getElementById('{i}').click()")
+                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/NEEACFMicro/NEEACFMicro/ci/test.py", line 42, in js
+    if 'exceptionDetails' in m['result']: raise RuntimeError(m['result']['exceptionDetails'])
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: {'exceptionId': 1, 'text': 'Uncaught', 'lineNumber': 0, 'columnNumber': 32, 'scriptId': '3', 'exception': {'type': 'object', 'subtype': 'error', 'className': 'TypeError', 'description': "TypeError: Cannot read properties of null (reading 'click')\n    at <anonymous>:1:33", 'objectId': '7567046438351709110.1.2'}}
+
+FAIL test ran to the end {'exceptionId': 1, 'text': 'Uncaught', 'lineNumber': 0, 'columnNumber': 32, 'scriptId': '3', 'exception': {'type': 'object', 'subtype': 'error', 'className': 'TypeError', 'description': "TypeError: Cannot read properties of null (reading 'click')\n    at <anonymous>:1:33", 'objectId': '7567046438351709110.1.2'}}
+

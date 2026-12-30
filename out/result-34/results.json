@@ -1,0 +1,7 @@
+[
+ {
+  "name": "test ran to the end",
+  "ok": false,
+  "detail": "{'exceptionId': 1, 'text': 'Uncaught', 'lineNumber': 0, 'columnNumber': 32, 'scriptId': '3', 'exception': {'type': 'object', 'subtype': 'error', 'className': 'TypeError', 'description': \"TypeError: Cannot read properties of null (reading 'click')\\n    at <anonymous>:1:33\", 'objectId': '8152455672773952796.1.2'}}"
+ }
+]

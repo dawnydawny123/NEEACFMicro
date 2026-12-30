@@ -1,0 +1,37 @@
+## screen off, deep sleep
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at INACTIVE
+PASS screen off, deep sleep 4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.0] s
+PASS break and focus feel different [7, 11, 7, 11]
+   vibrator service:
+     startTime: 12-30 15:45:34.494, endTime: 12-30 15:45:34.833, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequency=0.0, duration=0}, Step{amplitude=0.47058824, frequency=0.0, duration=140}], repeat=-1}}, originalEffect: null, scale: 0.00, attrs: VibrationAttributes: Usage=ALARM Audio Usage= USAGE_ALARM Flags=0, uid: 10145, opPkg: app.quietpomodoro, reason: null
+     startTime: 12-30 15:45:46.492, endTime: 12-30 15:45:46.729, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequency=0.0, duration=0}, Step{amplitude=0.47058824, frequency=0.0, duration=140}], repeat=-1}}, originalEffect: null, scale: 0.00, attrs: VibrationAttributes: Usage=ALARM Audio Usage= USAGE_ALARM Flags=0, uid: 10145, opPkg: app.quietpomodoro, reason: null
+     startTime: 12-30 15:46:21.474, endTime: 12-30 15:46:22.683, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequency=0.0, duration=0}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=130}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=380}, Step{amplitude=0.470
+     startTime: 12-30 15:46:46.467, endTime: 12-30 15:46:48.458, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequency=0.0, duration=0}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=130}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=380}, Step{amplitude=0.470
+     startTime: 12-30 15:47:21.473, endTime: 12-30 15:47:22.674, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequency=0.0, duration=0}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=130}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=380}, Step{amplitude=0.470
+     startTime: 12-30 15:47:51.465, endTime: 12-30 15:47:53.455, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequency=0.0, duration=0}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=130}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=380}, Step{amplitude=0.470
+PASS phone accepted the vibrations 6 entries
+## app swiped away and its process ended
+   process after kill: ''
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at INACTIVE
+PASS app swiped away and its process ended 4 of 4 buzzes, late by [0.1, 0.0, 0.0, 0.0] s
+## phone on silent with Battery Saver
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at QUICK_DOZE_DELAY
+PASS phone on silent with Battery Saver 4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.0] s
+     startTime: 12-30 15:50:56.297, endTime: 12-30 15:50:57.497, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequency=0.0, duration=0}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=130}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=380}, Step{amplitude=0.470
+     startTime: 12-30 15:51:21.295, endTime: 12-30 15:51:23.285, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequency=0.0, duration=0}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=130}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=380}, Step{amplitude=0.470
+     startTime: 12-30 15:51:56.296, endTime: 12-30 15:51:57.496, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequency=0.0, duration=0}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=130}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=380}, Step{amplitude=0.470
+     startTime: 12-30 15:52:26.301, endTime: 12-30 15:52:28.294, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequency=0.0, duration=0}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=130}, Step{amplitude=0.47058824, frequency=0.0, duration=140}, Step{amplitude=0.0, frequency=0.0, duration=380}, Step{amplitude=0.470
+PASS phone accepted them on silent 16 entries
+## skip
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at INACTIVE
+PASS skip to break, then screen off 2 of 2 buzzes, late by [0.0, 0.0] s
+## pause
+   screen: Asleep | deep sleep: Now forced in to deep idle mode
+PASS paused, so no buzz 0 of 0 buzzes, late by [] s
+## screen on, app open
+PASS screen on: one buzz for each switch 2 of 2 buzzes, late by [0.0, 0.0] s
+PASS screen shows the right timer Round 2 of 2 00:30
+## restart
+   seconds left when back: -8
+PASS phone restarted in the middle 1 of 1 buzzes, late by [0.1] s
+
