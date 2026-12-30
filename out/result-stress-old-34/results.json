@@ -1,0 +1,17 @@
+[
+ {
+  "name": "app open, screen on",
+  "ok": false,
+  "detail": "27 switches, 0 missed, 1 at a wrong time, latest 0.51 s"
+ },
+ {
+  "name": "another app in front",
+  "ok": false,
+  "detail": "27 switches, 1 missed, 1 at a wrong time, latest 0.04 s"
+ },
+ {
+  "name": "screen off",
+  "ok": false,
+  "detail": "27 switches, 2 missed, 2 at a wrong time, latest 1.68 s"
+ }
+]

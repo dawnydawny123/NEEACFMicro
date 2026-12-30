@@ -1,1 +1,47 @@
 ## screen off
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at INACTIVE
+PASS screen off 4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.0] s
+PASS break and focus feel different [7, 11, 7, 11]
+   vibrator service:
+     callerInfo = CallerInfo{ uid=10209, opPkg=app.quietpomodoro, deviceId=0, attrs=VibrationAttributes{mUsage=ALARM, mAudioUsage= USAGE_ALARM, mCategory=UNKNOWN, mFlags=0}, reason=null}
+     12-30 17:03:57.138 |   effect |             finished | duration:   162ms | start: 17:03:57.153 | end: 17:03:57.300 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: ALARM | audioUsage=USAGE_ALARM | app.quietpomodoro (uid=10209, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=140ms(amplitude=0.59)] | original: null
+     12-30 17:04:20.452 |   effect |             finished | duration:   144ms | start: 17:04:20.452 | end: 17:04:20.595 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: ALARM | audioUsage=USAGE_ALARM | app.quietpomodoro (uid=10209, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=140ms(amplitude=0.59)] | original: null
+     12-30 17:04:55.339 |   effect |             finished | duration:  4902ms | start: 17:04:55.340 | end: 17:05:00.240 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: ALARM | audioUsage=USAGE_ALARM | app.quietpomodoro (uid=10209, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=140ms(amplitude=0.59),Step=130ms(amplitude=0.00),Step=140ms(amplitude=0.59),Step=380ms(amplitude=
+     12-30 17:05:20.339 |   effect |             finished | duration:  6482ms | start: 17:05:20.339 | end: 17:05:26.821 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: ALARM | audioUsage=USAGE_ALARM | app.quietpomodoro (uid=10209, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=140ms(amplitude=0.59),Step=130ms(amplitude=0.00),Step=140ms(amplitude=0.59),Step=380ms(amplitude=
+     12-30 17:05:55.335 |   effect |             finished | duration:  4901ms | start: 17:05:55.336 | end: 17:06:00.237 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: ALARM | audioUsage=USAGE_ALARM | app.quietpomodoro (uid=10209, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=140ms(amplitude=0.59),Step=130ms(amplitude=0.00),Step=140ms(amplitude=0.59),Step=380ms(amplitude=
+PASS phone accepted the vibrations 6 entries
+## app swiped away and its process ended
+   process after kill: '2572'
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at INACTIVE
+PASS app swiped away and its process ended 4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.0] s
+## phone on silent with Battery Saver
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at QUICK_DOZE_DELAY
+PASS phone on silent with Battery Saver 4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.0] s
+     12-30 17:09:01.592 |   effect |             finished | duration:   156ms | start: 17:09:01.593 | end: 17:09:01.748 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: ALARM | audioUsage=USAGE_ALARM | app.quietpomodoro (uid=10209, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=140ms(amplitude=0.59)] | original: null
+     12-30 17:09:36.386 |   effect |             finished | duration:  4902ms | start: 17:09:36.386 | end: 17:09:41.287 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: ALARM | audioUsage=USAGE_ALARM | app.quietpomodoro (uid=10209, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=140ms(amplitude=0.59),Step=130ms(amplitude=0.00),Step=140ms(amplitude=0.59),Step=380ms(amplitude=
+     12-30 17:10:01.386 |   effect |             finished | duration:  6483ms | start: 17:10:01.387 | end: 17:10:07.869 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: ALARM | audioUsage=USAGE_ALARM | app.quietpomodoro (uid=10209, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=140ms(amplitude=0.59),Step=130ms(amplitude=0.00),Step=140ms(amplitude=0.59),Step=380ms(amplitude=
+     12-30 17:10:36.385 |   effect |             finished | duration:  4904ms | start: 17:10:36.387 | end: 17:10:41.289 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: ALARM | audioUsage=USAGE_ALARM | app.quietpomodoro (uid=10209, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=140ms(amplitude=0.59),Step=130ms(amplitude=0.00),Step=140ms(amplitude=0.59),Step=380ms(amplitude=
+PASS phone accepted them on silent 16 entries
+## skip
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at INACTIVE
+PASS skip to break, then screen off 2 of 2 buzzes, late by [0.0, 0.0] s
+## pause
+   screen: Asleep | deep sleep: Now forced in to deep idle mode
+PASS paused, so no buzz 0 of 0 buzzes, late by [] s
+## screen on, app open
+PASS screen on: one buzz for each switch 2 of 2 buzzes, late by [0.0, 0.0] s
+PASS screen shows the right timer Round 2 of 2 00:29
+## very fast taps
+PASS no crash after 150 fast taps 
+## closed by Android one second after Start, then opened again
+PASS timer is still running 1798650958.373 vs 1798650958.373
+FAIL and still buzzes 2 of 1 buzzes, late by [-35.0] s
+PASS list of recent buzzes 5:15:58 PM Break
+on time
+5:14:36 PM Focus
+on time
+5:14:11 PM
+## restart
+   seconds left when back: -8
+PASS phone restarted in the middle 1 of 1 buzzes, late by [0.0] s
+

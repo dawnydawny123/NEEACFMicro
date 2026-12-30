@@ -1,0 +1,6 @@
+FAIL app open, screen on 27 switches, 0 missed, 1 at a wrong time, latest 1.31 s
+   from: {'from alarm': 25, 'from app': 3, 'from backup': 0}
+PASS another app in front 27 switches, 0 missed, 0 at a wrong time, latest 1.04 s
+   from: {'from alarm': 27, 'from app': 0, 'from backup': 0}
+FAIL screen off 250974542 switches, 250974542 missed, 0 at a wrong time, latest 0.00 s
+   from: {'from alarm': 0, 'from app': 0, 'from backup': 0}
