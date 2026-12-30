@@ -1,6 +1,9 @@
-PASS app open, screen on 27 switches, 0 missed, 0 at a wrong time, latest 1.12 s
-   from: {'from alarm': 27, 'from app': 1, 'from backup': 0}
-PASS another app in front 27 switches, 0 missed, 0 at a wrong time, latest 1.13 s
-   from: {'from alarm': 27, 'from app': 0, 'from backup': 0}
-FAIL screen off 27 switches, 0 missed, 1 at a wrong time, latest 1.04 s
-   from: {'from alarm': 28, 'from app': 0, 'from backup': 0}
+PASS app open, screen on 27 switches, 0 missed, 0 at a wrong time, latest 0.01 s
+   from: {'inside': 8, 'alarm': 20, 'app': 0, 'backup': 0}
+PASS another app in front 27 switches, 0 missed, 0 at a wrong time, latest 0.01 s
+   from: {'inside': 2, 'alarm': 26, 'app': 0, 'backup': 0}
+## paused and started again just before the end
+   left: 3.0
+PASS switch 3 seconds after a restart 1 of 1 buzzes, late by [0.0] s
+PASS screen off 27 switches, 0 missed, 0 at a wrong time, latest 0.02 s
+   from: {'inside': 5, 'alarm': 23, 'app': 0, 'backup': 0}

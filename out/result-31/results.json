@@ -57,17 +57,17 @@
  {
   "name": "timer is still running",
   "ok": true,
-  "detail": "1798650949.345 vs 1798650949.345"
+  "detail": "1798652195.614 vs 1798652195.614"
  },
  {
   "name": "and still buzzes",
-  "ok": false,
-  "detail": "2 of 1 buzzes, late by [-35.0] s"
+  "ok": true,
+  "detail": "1 of 1 buzzes, late by [0.0] s"
  },
  {
   "name": "list of recent buzzes",
   "ok": true,
-  "detail": "5:15:49 PM Break\non time\n5:14:22 PM Focus\non time\n5:13:57 PM"
+  "detail": "5:36:35 PM Break\non time\n5:35:06 PM Focus\non time\n5:34:41 PM"
  },
  {
   "name": "phone restarted in the middle",
