@@ -30,6 +30,18 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: apk, path: apk}
+  deliver:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: quiet-pomodoro}
+      - uses: actions/download-artifact@v4
+        with: {name: apk, path: apk}
+      - run: |
+          mkdir -p out && cp apk/app-release-unsigned.apk apk/apksigner.jar out/ && echo "${{ github.sha }}" > out/built.txt
+          git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -f out && git commit -m "Built app" && git push origin HEAD:quiet-pomodoro
   test:
     needs: build
     runs-on: ubuntu-latest

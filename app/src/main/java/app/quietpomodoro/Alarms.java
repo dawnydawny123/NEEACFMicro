@@ -92,6 +92,8 @@ final class Alarms {
       if (before > now && before != t) for (int n = 0; n < 2; n++) am.cancel(pending(c, before, new JSONObject(), n)); // moved or paused
       p.edit().putLong("t", t).putString("item", next == null ? "{}" : next.toString()).commit();
       if (inside != null) main.removeCallbacks(inside);
+      PendingIntent v1 = PendingIntent.getBroadcast(c, 1, new Intent(c, AlarmReceiver.class).setAction(FIRE), PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+      if (v1 != null) { am.cancel(v1); v1.cancel(); } // left over from version 1.0
       if (next == null) {
         TimerService.hide();
         if (list != null && list.length() > 0) note(c, nm, label, null); else nm.cancel(2);
@@ -113,7 +115,7 @@ final class Alarms {
   static synchronized long fire(Context c, long t, JSONObject item, String from) {
     SharedPreferences p = store(c);
     long now = System.currentTimeMillis();
-    if (t == 0 || now < t - 1_000 || p.getLong("fired", 0) >= t) return Math.max(0, p.getLong("until", 0) - now);
+    if (t == 0 || now < t - 1_000 || item.optJSONArray("pattern") == null || p.getLong("fired", 0) >= t) return Math.max(0, p.getLong("until", 0) - now);
     boolean dark = !c.getSystemService(PowerManager.class).isInteractive();
     long ms = buzz(c, item.optJSONArray("pattern"), item.optInt("strength", 160), dark);
     p.edit().putLong("fired", t).putLong("until", now + ms).commit();
