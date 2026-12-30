@@ -8,6 +8,7 @@ def say(ok, *a):
 def button(word):
     for _ in range(20):
         adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); x = adb('shell', 'cat', '/sdcard/u.xml')
+        if 'responding' in x and word != 'Close app': button('Close app'); continue  # the virtual phone's own home screen can hang
         m = re.search(rf'text="{word}"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x, re.I)
         if m: a = list(map(int, m.groups())); adb('shell', 'input', 'tap', str((a[0]+a[2])//2), str((a[1]+a[3])//2)); time.sleep(3); return True
         time.sleep(3)
@@ -19,6 +20,7 @@ def alarm():
     m = re.search(r'= \+(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?', b)
     return round(int(m[1] or 0) * 60 + int(m[2] or 0) + int(m[3] or 0) / 60, 1) if m else None
 def buzz(): return re.findall(r'QuietBuzz: buzz (\[.*?\])', adb('logcat', '-d', '-s', 'QuietBuzz:I'))
+adb('shell', 'settings put global hide_error_dialogs 1'); time.sleep(20)
 open('v1.apk', 'wb').write(subprocess.run(['git', 'show', '4b7a4c2:QuietPomodoro.apk'], capture_output=True).stdout)
 r = adb('install', 'v1.apk'); adb('shell', 'am', 'start', '-n', 'app.quietpomodoro/.MainActivity'); time.sleep(12); button('Allow'); button('Skip'); time.sleep(8); a = alarm()
 r = adb('install', '-r', 'QuietPomodoro.apk'); time.sleep(4); b = alarm(); say('Success' in r and a and b and a - 1.5 < b <= a, 'updates over version 1.0 with a timer running, minutes left before and after:', a, b)

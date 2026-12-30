@@ -2,7 +2,7 @@ name: Check the finished file
 on:
   push:
     branches: [quiet-pomodoro]
-    paths: ['QuietPomodoro.apk']
+    paths: ['QuietPomodoro.apk', 'ci/final.py']
 permissions: {contents: write}
 jobs:
   check:
