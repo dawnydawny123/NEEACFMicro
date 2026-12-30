@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quiet pomodoro</title>
+<meta name="claude:search" content="A silent pomodoro timer that vibrates gently in place of an alarm. Tap the time to set any hours, minutes and seconds for focus, short break and long break, choose rounds, vibration feel, pattern, how long it keeps vibrating and colour, then press Start. The dial is a tomato slice whose chambers empty as time passes. Also known as a focus timer, study timer, work timer or tomato timer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#fff6ee,#1a100d);--ink:light-dark(#2a110b,#fdeee4);--line:light-dark(#e9cfc0,#4a342c);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{--g:light-dark(#cc3420,#5a160c);--skin:#8f1c10;--flesh:#f0705a;--dry:#d9533d;--gel:#ffcb80;--seed:#fff3cf;--core:#fff1e6;--a:light-dark(#b92c19,#ff8d78);--aon:light-dark(#fff,#2a0d07)}
+body[data-c=plum]{--g:light-dark(#6d2a58,#35122a);--skin:#3d1230;--flesh:#c4709f;--dry:#a4507f;--gel:#ffc59b;--seed:#fff0dc;--core:#fff0f6;--a:light-dark(#6d2a58,#eba3cc);--aon:light-dark(#fff,#2b0c20)}
+body[data-c=blueberry]{--g:light-dark(#2f4596,#141f49);--skin:#182659;--flesh:#7f95de;--dry:#5d73c0;--gel:#d9ecff;--seed:#fff;--core:#f1f5ff;--a:light-dark(#2f4596,#a9baf7);--aon:light-dark(#fff,#0e1738)}
+body[data-c=orange]{--g:light-dark(#b34a06,#4d1f02);--skin:#7a2f00;--flesh:#ffa04d;--dry:#e07f2a;--gel:#ffe08a;--seed:#fffbe3;--core:#fff6e6;--a:light-dark(#a34305,#ffb06b);--aon:light-dark(#fff,#2e1200)}
+.rest{--g:light-dark(#2c6a45,#12331f);--skin:#153f27;--flesh:#8cc46b;--dry:#6ba34f;--gel:#e6f2a2;--seed:#fffde6;--core:#f6fbe6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.45 Gabarito,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#timer{min-height:calc(100% - 62px);background:var(--g);color:var(--on);padding:16px max(5vw,16px) 22px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;transition:background .5s}
+#timer header{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:26px;line-height:1.05;font-weight:800;margin:0}
+#today{font-size:16px}
+#tabs{display:flex;width:100%;max-width:420px;border-radius:24px;background:rgb(0 0 0/.2);padding:4px}
+#tabs button{flex:1;border-radius:20px;padding:0 6px;font-weight:500;font-size:16px}
+#tabs button[aria-pressed=true]{background:var(--core);color:#2a110b;font-weight:700}
+#dial{position:relative;width:min(100%,360px,54vh);aspect-ratio:1;container-type:inline-size}
+#dial svg{display:block;width:100%;height:100%}
+#dial.ring{animation:nudge .5s 4}
+@keyframes nudge{50%{transform:scale(1.045)}}
+#face{position:absolute;inset:21%;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2a110b}
+#hint{font-size:max(14px,4cqw);text-decoration:underline;text-underline-offset:3px;margin-top:.15em}
+#time{font-size:17cqw;line-height:1;font-weight:800;display:flex}#time.big{font-size:12.5cqw}
+#time i{font-style:normal;width:.63em;text-align:center}#time i.c{width:.3em}
+#round{font-size:max(15px,4.6cqw);font-weight:500;margin-top:.35em}
+#say{text-align:center;min-height:1.45em;margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 10px;font-weight:500}
+#undo{text-decoration:underline;text-underline-offset:3px;padding:0 8px;margin-block:-10px;font-weight:700}
+#go{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);gap:10px;width:100%;max-width:420px}
+#go button{min-height:58px;border-radius:29px;font-weight:700;border:2px solid rgb(255 255 255/.55)}
+#go #start{background:var(--core);border-color:var(--core);color:#2a110b;font-size:21px;font-weight:800}
+#go button:active{transform:translateY(1px)}
+[hidden]{display:none!important}
+</style>
+<section id="timer" aria-label="Timer">
+  <header><h1>Quiet pomodoro</h1><span id="today"></span></header>
+  <div id="tabs" role="group" aria-label="Timer mode">
+    <button id="m-focus" data-m="focus">Focus</button><button id="m-short" data-m="short">Short break</button><button id="m-long" data-m="long">Long break</button>
+  </div>
+  <div id="dial"><svg id="slice" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    <button id="face"><span id="time">25:00</span><span id="round"></span><span id="hint">Tap to change</span></button></div>
+  <p id="say"><span id="msg" role="status"></span><button id="undo" hidden>Undo</button></p>
+  <p id="awake" hidden></p>
+  <div id="go"><button id="reset">Reset</button><button id="start">Start</button><button id="skip">Skip</button></div>
+</section>
+
+<style>
+#set{padding:18px max(5vw,16px) 40px;display:grid;gap:26px;align-content:start;max-width:620px;margin:0 auto;width:100%}
+h2{font-size:26px;line-height:1.1;font-weight:800;margin:0}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}
+legend{font-weight:700;font-size:19px;padding:0;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line)}
+.step{display:flex;align-items:center;flex:none}
+.step button{width:44px;font-size:24px;font-weight:700;color:var(--a);border-radius:22px}
+.step{user-select:none;-webkit-user-select:none}.step .val{width:92px;font-size:20px;color:var(--ink);text-align:center;font-weight:700;padding:0}.step button.val{background:light-dark(#f8e3d6,#33211b);border-radius:14px}
+dialog{border:0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));width:100%;max-width:460px;margin:auto auto 0;border-radius:28px 28px 0 0;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+#pick-title{text-align:center}
+#wheels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0;position:relative}
+#wheels::before{content:"";position:absolute;inset:88px 0 auto;height:44px;border-radius:14px;background:light-dark(#f8dccb,#3d271f)}
+.wh{position:relative}.wh span{display:block;text-align:center;font-weight:500}
+.w{height:220px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;padding-block:88px;scrollbar-width:none;border-radius:14px;-webkit-mask-image:linear-gradient(transparent,#000 42%,#000 58%,transparent);mask-image:linear-gradient(transparent,#000 42%,#000 58%,transparent)}
+.w::-webkit-scrollbar{display:none}.w b{display:flex;height:44px;align-items:center;justify-content:center;scroll-snap-align:center;font-size:27px;font-weight:700;cursor:pointer}
+#pick-go{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+#pick-go button{min-height:56px;border-radius:28px;font-weight:700;border:2px solid var(--line)}
+#pick-go #ok{background:var(--a);border-color:var(--a);color:var(--aon);font-weight:800;font-size:18px}#ok:disabled{opacity:.45}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pick label,.pick button{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:6px 4px;border:2px solid var(--line);border-radius:16px;cursor:pointer;font-weight:500;line-height:1.2;position:relative}
+.pick small{font-size:14px;font-weight:400}
+.pick input,.row input[type=checkbox]{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick label:has(:checked){background:var(--a);border-color:var(--a);color:var(--aon);font-weight:700}
+label:has(:focus-visible){outline:3px solid var(--a);outline-offset:2px}
+#test{min-height:54px;border-radius:27px;background:var(--a);color:var(--aon);font-weight:800;font-size:18px}
+.tip{margin:0;font-size:16px}
+.sw{position:relative;cursor:pointer}.sw b{flex:none;width:54px;height:32px;border-radius:16px;background:var(--line);position:relative;transition:background .2s}
+.sw b::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.35);transition:transform .2s}
+.sw:has(:checked) b{background:var(--a)}.sw:has(:checked) b::after{transform:translateX(22px)}
+#feel,#cols{grid-template-columns:repeat(4,minmax(0,1fr))}#feel label{font-size:16px}#keep-l{font-weight:500;margin-top:4px}#cols label{font-size:15px;gap:6px;padding:10px 2px}
+#cols i{width:28px;height:28px;border-radius:50%;border:4px solid var(--s);background:var(--f)}
+#wipe{justify-self:start;color:var(--a);font-weight:700;padding:0;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:860px){dialog{margin:auto;border-radius:28px}body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);height:auto;min-height:100%}
+#timer{min-height:0;height:100vh;position:sticky;top:0;padding-block:28px}#dial{width:min(100%,500px,58vh)}#set{padding:28px 36px 48px}}
+</style>
+<section id="set" aria-label="Settings">
+  <h2>Make it yours</h2>
+  <fieldset><legend>Vibration</legend>
+    <div class="pick" id="feel"></div>
+    <div class="pick" id="pat"></div>
+    <p class="tip" id="keep-l">How long</p>
+    <div class="pick" id="keep" role="group" aria-labelledby="keep-l"></div>
+    <button id="test">Feel it now</button>
+    <p class="tip" id="tip">The pattern plays twice when a break starts and three times when focus starts, so you can tell without looking. Pressing Start gives one tap, so you know vibration is working. It buzzes with the screen off too.</p>
+    <p class="tip" id="lastbuzz" hidden></p>
+  </fieldset>
+  <fieldset><legend>Time</legend>
+    <div class="pick" id="sets"></div>
+    <div id="steps"></div>
+    <p class="tip">Tap a time to set exact hours, minutes and seconds. Hold minus or plus to move faster.</p>
+  </fieldset>
+  <fieldset><legend>Behavior</legend><div id="tog"></div></fieldset>
+  <fieldset><legend>Color</legend><div class="pick" id="cols"></div></fieldset>
+  <p class="tip" id="note"></p>
+  <button id="wipe">Restore the original settings</button>
+</section>
+<style>
+#stop{position:fixed;inset:0;z-index:5;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;padding:0 16px 40px;background:linear-gradient(transparent 70%,rgb(0 0 0/.8) 88%);color:#fff}
+#wake{position:fixed;inset:0;width:100%;height:100%;object-fit:fill;opacity:.01;z-index:-1;pointer-events:none}
+#stop b{background:#fff;color:#2a110b;font-size:22px;font-weight:800;border-radius:36px;padding:20px 28px;width:100%;max-width:420px}
+#stop span{font-weight:500;max-width:420px;background:#2a110b;border-radius:16px;padding:12px 16px}
+#dial.on{animation:nudge .6s infinite}
+#awake{margin:-6px 0 0;font-size:15px;text-align:center}
+</style>
+<button id="stop" hidden><span id="stop-t"></span><b id="stop-b">Tap to stop</b></button>
+<video id="wake" muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" src="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAWwEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggWa7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAxV0GNTGF2ZjYwLjE2LjEwMUSJiEDTiAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYj9wOv62T2MnpyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhB3NZQDgibCBQLqBQJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDFzc9ZjwItjxYj9wOv62T2MnmfIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MjAuMDAwMDAwMDAwAB9DtnVBH+eBAKOqgQAAgPACAJ0BKkAAQAAARwiFhYiFhIgCAgAGcDxCYAqyIPcwAP7/q1CAo5aBAfQA0QEAARAQABgAGFgv9AAIjoAAo5aBA+gA0QEAARAQABgAGFgv9AAIjoAAo5aBBdwA0QEAARAQABgAGFgv9AAIjoAAo5aBB9AA0QEAARAQABgAGFgv9AAIjoAAo5aBCcQA0QEAARAQABgAGFgv9AAIjoAAo5aBC7gA0QEAARAQABgAGFgv9AAIjoAAo5aBDawA0QEAARAQFGAAYWC/0AAiOgAAo5aBD6AA0QEAARAQABgAGFgv9AAIjoAAo5aBEZQA0QEAARAQABgAGFgv9AAIjoAAo5aBE4gA0QEAARAQABgAGFgv9AAIjoAAH0O2dUEM54IVfKOWgQAAANEBAAEQEAAYABhYL/QACI6AAKOWgQH0ANEBAAEQEAAYABhYL/QACI6AAKOWgQPoANEBAAEQEAAYABhYL/QACI6AAKOWgQXcANEBAAEQEAAYABhYL/QACI6AAKOWgQfQANEBAAEQEAAYABhYL/QACI6AAKOWgQnEANEBAAEQEAAYABhYL/QACI6AAKOWgQu4ANEBAAEQEAAYABhYL/QACI6AAKOWgQ2sANEBAAEQEBRgAGFgv9AAIjoAAKOWgQ+gANEBAAEQEAAYABhYL/QACI6AAKOWgRGUANEBAAEQEAAYABhYL/QACI6AAKOWgROIANEBAAEQEAAYABhYL/QACI6AAB9DtnVBDOeCKvijloEAAADRAQABEBAAGAAYWC/0AAiOgACjloEB9ADRAQABEBAAGAAYWC/0AAiOgACjloED6ADRAQABEBAAGAAYWC/0AAiOgACjloEF3ADRAQABEBAAGAAYWC/0AAiOgACjloEH0ADRAQABEBAAGAAYWC/0AAiOgACjloEJxADRAQABEBAAGAAYWC/0AAiOgACjloELuADRAQABEBAAGAAYWC/0AAiOgACjloENrADRAQABEBAUYABhYL/QACI6AACjloEPoADRAQABEBAAGAAYWC/0AAiOgACjloERlADRAQABEBAAGAAYWC/0AAiOgACjloETiADRAQABEBAAGAAYWC/0AAiOgAAfQ7Z1QKzngkB0o5aBAAAA0QEAARAQABgAGFgv9AAIjoAAo5aBAfQA0QEAARAQABgAGFgv9AAIjoAAo5aBA+gA0QEAARAQABgAGFgv9AAIjoAAo5aBBdwA0QEAARAQABgAGFgv9AAIjoAAo5aBB9AA0QEAARAQABgAGFgv9AAIjoAAo5aBCcQA0QEAARAQABgAGFgv9AAIjoAAo5aBC7gA0QEAARAQABgAGFgv9AAIjoAAHFO7a5G7j7OBALeK94EB8YIBn/CBAw=="></video>
+<dialog id="picker" aria-labelledby="pick-title">
+  <h2 id="pick-title"></h2>
+  <div id="wheels"></div>
+  <div id="pick-go"><button id="cancel">Cancel</button><button id="ok">Set</button></div>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='quiet-pomodoro-1', NS=n=>Math.round(n*100)/100;
+const APP=window.QuietApp; /* the Android side: it owns every buzz at a switch */
+const DEF={focus:25,short:5,long:15,rounds:4,feel:'light',pat:'two',warn:false,autoBreak:true,autoFocus:true,last:'once',col:'tomato'};
+const LOW=5, HIGH=35999, KEYS=['focus','short','long','rounds']; /* lengths are kept in minutes, fractions allowed */
+const FEEL={feather:['Feather',70,60],light:['Light',140,120],medium:['Medium',260,190],strong:['Strong',450,255]};
+const KEEP={once:['Once',0],some:['15 seconds',15e3],tap:['Until I tap',12e4]};
+const PAT={one:['One pulse',u=>[u*1.8]],two:['Two taps',u=>[u,130,u]],wave:['Slow wave',u=>[u*.8,110,u*1.3,110,u*1.9]]};
+const SETS=[['Tiny',10,2,5],['Classic',25,5,15],['Deep',50,10,20]];
+const TOG=[['autoBreak','Start breaks automatically'],['autoFocus','Start the next focus automatically'],['warn','One tap when a minute of focus is left']];
+const COLS=[['tomato','Tomato','#8f1c10','#f0705a'],['plum','Plum','#3d1230','#c4709f'],['blueberry','Blueberry','#182659','#7f95de'],['orange','Orange','#7a2f00','#ffa04d']];
+const NAME={focus:'Focus',short:'Short break',long:'Long break'};
+let S={...DEF}, T={mode:'focus',end:0,left:15e5,dur:15e5,round:1,day:'',done:0,warned:false,seen:0};
+let undo=null, undoT=0, pend=null, wl=null, busy=false, armed=null, settle=0, echo=0, visAt=0, beat=Date.now(), awake='', shown='';
+
+/* controls */
+const radios=(id,obj)=>$(id).innerHTML=Object.entries(obj).map(([k,v])=>`<label><input type="radio" name="${id}" id="${id}-${k}" value="${k}">${v[0]}</label>`).join('');
+radios('feel',FEEL);radios('pat',PAT);radios('keep',KEEP);
+$('sets').innerHTML=SETS.map((s,i)=>`<button id="set-${i}" data-i="${i}">${s[0]}<small>${s[1]} and ${s[2]}</small></button>`).join('');
+$('steps').innerHTML=[['focus','Focus'],['short','Short break'],['long','Long break'],['rounds','Rounds before a long break']].map(([k,n])=>`<div class="row"><span>${n}</span><span class="step"><button data-k="${k}" data-d="-1" aria-label="Less, ${n}">−</button>${k==='rounds'?'<output class="val" id="n-rounds"></output>':`<button class="val" id="n-${k}" data-k="${k}" data-open="1" aria-label="Set ${n} time"></button>`}<button data-k="${k}" data-d="1" aria-label="More, ${n}">+</button></span></div>`).join('');
+$('tog').innerHTML=TOG.map(([k,n])=>`<label class="row sw"><span>${n}</span><input type="checkbox" id="t-${k}" data-k="${k}"><b></b></label>`).join('');
+$('cols').innerHTML=COLS.map(c=>`<label><input type="radio" name="cols" id="col-${c[0]}" value="${c[0]}"><i style="--s:${c[2]};--f:${c[3]}"></i>${c[1]}</label>`).join('');
+
+/* tomato slice */
+const pt=(r,d)=>{const a=(d-90)*Math.PI/180;return NS(100+r*Math.cos(a))+' '+NS(100+r*Math.sin(a))};
+const blob=(r,w)=>{let p='';for(let d=0;d<360;d+=4)p+=(d?'L':'M')+pt(r+w*Math.cos(d*7*Math.PI/180),d);return p+'Z'};
+const N=7,cell=360/N;let cells='',seeds='';
+for(let i=0;i<N;i++){const m=cell*(i+.5),h=cell/2-7+(i%3-1)*1.2,o=85+(i%2);
+  cells+=`<path d="M${pt(67,m-h+1)}A67 67 0 0 1 ${pt(67,m+h-1)}L${pt(o,m+h)}A${o} ${o} 0 0 0 ${pt(o,m-h)}Z"/>`;
+  [[-.72,73],[-.34,82],[.02,71],[.38,82],[.74,74]].forEach(([k,r])=>{const d=m+k*h;const [x,y]=pt(r,d).split(' ');seeds+=`<ellipse cx="${x}" cy="${y}" rx="1.9" ry="3.3" transform="rotate(${NS(d+k*30)} ${x} ${y})"/>`})}
+$('slice').innerHTML=`<defs><clipPath id="pie"><path id="wedge"/></clipPath></defs>
+<path d="${blob(98,.7)}" style="fill:var(--skin)"/><path d="${blob(93.5,.7)}" style="fill:var(--flesh)"/>
+<g style="fill:var(--dry);stroke:var(--dry)" stroke-width="6" stroke-linejoin="round">${cells}</g>
+<g clip-path="url(#pie)"><g style="fill:var(--gel);stroke:var(--gel)" stroke-width="6" stroke-linejoin="round">${cells}</g><g style="fill:var(--seed);stroke:var(--flesh)" stroke-width=".7">${seeds}</g></g>
+<circle cx="100" cy="100" r="59" style="fill:var(--core)"/>`;
+
+/* vibration */
+const shape=()=>PAT[S.pat][1](FEEL[S.feel][1]).map(Math.round);
+const vib=p=>{if(APP){APP.vibrate(JSON.stringify([].concat(p).filter(x=>x>0)),FEEL[S.feel][2]);return true}try{return navigator.vibrate?navigator.vibrate(p):null}catch{return false}};
+const pulse=()=>{const d=$('dial');d.classList.remove('ring');void d.offsetWidth;d.classList.add('ring')};
+/* one long pattern (browsers take up to 99 steps), so it keeps going without the page having to wake up */
+const stretch=(c,ms)=>{let out=[],t=0;const len=c.reduce((a,b)=>a+b,0);do{out.push(...c);t+=len}while(t+len<=ms&&out.length+c.length<=98);return {out,t}};
+let alarm=null;
+const cycle=toFocus=>{const p=shape();return toFocus?[...p,380,...p,380,...p,1100]:[...p,380,...p,1100]};
+const feed=()=>{const {out,t}=stretch(alarm.c,alarm.until-Date.now());alarm.next=Date.now()+t;return vib(out)};
+const ring=(twice,late,byHand)=>{clearTimeout(echo);if(document.hidden){pend={twice};vib(cycle(twice).slice(0,-1));return}
+  /* phones drop a buzz sent in the first moment after the screen comes back, so let it settle */
+  const wait=visAt+800-Date.now();if(wait>0){clearTimeout(settle);settle=setTimeout(ring,wait,twice,!byHand,byHand);return}
+  pulse();const ms=byHand?0:KEEP[S.last][1];let r;
+  if(ms){alarm={c:cycle(twice),until:Date.now()+ms,next:0};r=feed()}else{const p=cycle(twice).slice(0,-1);r=vib(p);if(r&&!byHand)echo=setTimeout(()=>vib(p),p.reduce((a,b)=>a+b,0)+2500)}
+  if(!r)alarm=null;
+  if(r===false)arm({twice});
+  else if(alarm){$('dial').classList.add('on');$('stop-t').hidden=true;$('stop-b').textContent='Tap to stop';$('stop').hidden=false}
+  T.late=!!late&&!!r;T.buzz=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(r===null?', but this browser can’t vibrate':r===false?', blocked until you tapped':late?', late because this page was off screen':', on time');
+  save();status()};
+/* after a reload, browsers refuse to vibrate until the page is touched once */
+const arm=a=>{armed=a;$('stop-t').textContent='The page reloaded, so vibration is off until you tap.';$('stop-t').hidden=false;$('stop-b').textContent='Tap to turn it on';$('stop').hidden=false};
+const status=()=>{const t=APP?'':!navigator.vibrate?'This browser can’t vibrate. Open this page in Chrome.':T.late?'That buzz was late because this page was off screen.':T.end&&awake==='no'?'Keep the screen on or the buzz waits.':'';
+  $('awake').textContent=t;$('awake').hidden=!t;$('lastbuzz').textContent='Last buzz: '+T.buzz;$('lastbuzz').hidden=!T.buzz};
+const hush=()=>{if(!alarm)return;alarm=null;vib(0);$('dial').classList.remove('on','ring')};
+const preview=ms=>{const r=vib(ms>0?stretch(cycle(false),ms).out:shape());$('tip').textContent=r===null?'This browser can’t vibrate. Chrome on Android can; iPhones and most computers don’t allow it from a web page. The tomato will still pulse on screen.':r===false?'The browser blocked that buzz. Try opening this page in Chrome.':APP?'Felt nothing? Pick a stronger feel, and check that vibration is on in your phone’s Sound and vibration settings.':'Felt nothing? Set your phone to Vibrate, not Silent, and turn off Battery Saver. Then check that vibration is on in your phone’s Sound and vibration settings. If it still won’t buzz, open this page in Chrome.'};
+
+/* timer */
+const today=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('/')};
+const secs=k=>Math.round(S[k]*60), two=n=>String(n).padStart(2,'0');
+const clock=t=>{const h=Math.floor(t/3600),m=two(Math.floor(t/60)%60),x=two(t%60);return h?`${h}:${m}:${x}`:`${m}:${x}`};
+const words=t=>[[Math.floor(t/3600),'hr'],[Math.floor(t/60)%60,'min'],[t%60,'sec']].filter(p=>p[0]).map(p=>p.join(' ')).join(' ')||'0 sec';
+const len=m=>secs(m)*1000, left=()=>T.end?Math.max(0,T.end-Date.now()):T.left;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,T}))}catch{}};
+const say=t=>$('msg').textContent=t;
+const nextMode=()=>T.mode!=='focus'?'focus':T.round>=S.rounds?'long':'short';
+const plan=()=>{const n=nextMode();return `${NAME[n]} next, ${words(secs(n))}`};
+const move=m=>{if(T.mode==='short'&&m==='focus')T.round++;if(T.mode==='long'&&m==='focus')T.round=1;if(T.round>S.rounds)T.round=1;T.mode=m;T.dur=T.left=len(m);T.end=0;T.warned=false};
+const finish=()=>{const over=T.end,late=Date.now()-over,was=T.mode;
+  if(was==='focus'){if(T.day!==today()){T.day=today();T.done=0}T.done++}
+  move(nextMode());
+  const go=(was==='focus'?S.autoBreak:S.autoFocus)&&(!APP||over<T.seen+LONGEST);
+  if(go)T.end=((APP||late<T.dur)?over:Date.now())+T.dur;
+  hideUndo();
+  say(go?`${NAME[T.mode]} started, ${words(secs(T.mode))}`:was==='focus'?'Focus done. Time for a break.':'Break is over. Ready when you are.');
+  if(APP)pulse();else if(!T.end||T.end>Date.now())ring(was!=='focus',late>2500);lock();save();resched()};
+const tick=()=>{const now=Date.now();if(now-beat>2500)visAt=now;beat=now;
+  if(T.end){const l=left();
+    if(!APP&&S.warn&&T.mode==='focus'&&!T.warned&&T.dur>9e4&&l<=6e4&&l>0){T.warned=true;if(!document.hidden)vib([FEEL[S.feel][1]])}
+    if(l<=0)finish()}
+  if(alarm){const n=Date.now();if(n>=alarm.until){hush();$('stop').hidden=true}else if(n>=alarm.next&&!document.hidden)feed()}
+  if(T.end&&!wl&&awake==='yes'&&!busy&&!document.hidden)lock();
+  draw()};
+const draw=()=>{const l=left(),s=Math.ceil(l/1000),txt=clock(s);
+  const key=[txt,T.mode,T.round,S.rounds,!!T.end,T.done,T.dur].join();if(key===shown)return;shown=key;
+  $('time').innerHTML=[...txt].map(c=>`<i${c===':'?' class="c"':''}>${c}</i>`).join('');$('time').className=txt.length>5?'big':'';
+  const f=Math.min(1,s*1000/T.dur),a=(1-f)*360;
+  $('wedge').setAttribute('d',f>=.9999?'M0 0H200V200H0Z':f<=0?'M0 0':`M100 100L${pt(140,a)}A140 140 0 ${a<180?1:0} 1 ${pt(140,359.99)}Z`);
+  const look=T.mode==='focus'?'':'rest';if($('timer').className!==look){$('timer').className=look;tint()}$('hint').hidden=!!T.end;$('face').ariaLabel=txt+' left. Change time';
+  $('round').textContent=T.mode==='focus'?`Round ${T.round} of ${S.rounds}`:T.mode==='short'?'Short break':'Long break';
+  $('start').textContent=T.end?'Pause':l<T.dur?'Resume':'Start';
+  $('today').textContent=(T.day===today()?T.done:0)+' done today';
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.m===T.mode)};
+const hideUndo=()=>{undo=null;clearTimeout(undoT);$('undo').hidden=true};
+const mark=()=>{if(left()<T.dur){undo={...T};$('undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{hideUndo();say(plan())},9000)}else hideUndo()};
+const after=t=>{T.late=false;T.seen=Date.now();say(t);lock();save();draw();resched()};
+
+$('start').onclick=()=>{hideUndo();if(T.end){T.left=left();T.end=0;after('Paused')}else{T.end=Date.now()+T.left;after(plan());if(vib([FEEL[S.feel][1]])===false)arm({})}};
+$('reset').onclick=()=>{mark();T.end=0;T.dur=T.left=len(T.mode);T.warned=false;after(undo?'Timer reset':plan())};
+$('skip').onclick=()=>{mark();move(nextMode());const go=T.mode==='focus'?S.autoFocus:S.autoBreak;if(go)T.end=Date.now()+T.dur;after(NAME[T.mode]+(go?' started':' is ready'));ring(T.mode==='focus',false,true)};
+$('tabs').onclick=e=>{const m=e.target.dataset.m;if(!m||m===T.mode)return;const go=!!T.end;mark();T.mode=m;T.dur=T.left=len(m);T.end=go?Date.now()+T.dur:0;T.warned=false;after(NAME[m]+(go?' started':' is ready'));ring(m==='focus',false,true)};
+$('undo').onclick=()=>{clearTimeout(settle);vib(0);Object.assign(T,undo);hideUndo();after(plan())};
+
+/* keep the screen on where the browser allows it */
+const lock=async()=>{if(APP)return;const v=$('wake'),on=()=>T.end&&!document.hidden;
+  if(on()&&!busy){busy=true;let film=false;
+    try{await v.play();film=true}catch{}
+    if(!wl)try{wl=await navigator.wakeLock.request('screen');awake='yes';wl.addEventListener('release',()=>{wl=null})}catch{awake=film?'try':'no'}
+    busy=false}
+  if(!on()){v.pause();if(wl){wl.release().catch(()=>{});wl=null}}
+  status();
+  $('note').textContent=awake==='yes'?'Keep this page open while you work. The screen stays on by itself while the timer runs.':awake==='try'?'A silent, invisible clip plays while the timer runs to help keep your screen on. If your screen still turns off, set a longer screen timeout.':awake==='no'?'This browser won’t let the page keep your screen on. If the phone locks, the time stays right but the buzz waits until you unlock it, so set a longer screen timeout.':'Keep this page open while you work. If the phone locks, the time stays right but the buzz waits until you unlock it.'};
+
+/* every coming switch goes to the phone's own alarm clock, for up to 10 hours after the last touch */
+const LONGEST=36e6,title=m=>m==='focus'?'Focus':m==='long'?'Long break':'Break';
+const upcoming=()=>{const out=[];if(!T.end)return out;let t=T.end,m=T.mode,r=T.round,n;
+  while(out.length<400&&t<T.seen+LONGEST){if(m==='focus')n=r>=S.rounds?'long':'short';else{r=m==='long'||r>=S.rounds?1:r+1;n='focus'}
+    out.push({t,mode:n});if(!(n==='focus'?S.autoFocus:S.autoBreak))break;t+=len(n);m=n}return out};
+const resched=()=>{if(!APP)return;const list=[];let from=T.end-T.dur,m=T.mode;
+  for(const w of upcoming()){if(S.warn&&m==='focus'&&w.t-from>9e4)list.push({t:w.t-6e4,title:'',pattern:[FEEL[S.feel][1]]});list.push({t:w.t,title:title(w.mode),pattern:cycle(w.mode==='focus').slice(0,-1)});from=w.t;m=w.mode}
+  APP.schedule(JSON.stringify({now:title(T.mode),strength:FEEL[S.feel][2],list}))};
+/* paused from the notification while this page was closed */
+const pausedOutside=()=>{if(!APP)return;const x=+APP.paused();if(!x||!T.end)return;while(T.end&&T.end<=x)finish();if(T.end){T.left=T.end-x;T.end=0}hideUndo();after('Paused')};
+const rgb=e=>{const c=getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number);return (0xff000000|c[0]<<16|c[1]<<8|c[2])|0};
+const tint=()=>{if(APP)setTimeout(()=>APP.tint(rgb($('timer')),rgb(document.body)),600)};
+
+/* settings */
+const show=()=>{document.body.dataset.c=S.col;
+  for(const k of KEYS)$('n-'+k).textContent=k==='rounds'?S[k]:clock(secs(k));for(const [k] of TOG)$('t-'+k).checked=S[k];
+  $('keep-'+S.last).checked=$('feel-'+S.feel).checked=$('pat-'+S.pat).checked=$('col-'+S.col).checked=true};
+const fit=()=>{const d=len(T.mode)-T.dur;if(d&&left()+d>0){T.dur+=d;T.left+=d;if(T.end)T.end+=d}if(T.round>S.rounds)T.round=S.rounds};
+const done=()=>{T.seen=Date.now();fit();show();save();draw();resched();if(!undo)say(plan())};
+const setLen=(k,t)=>{S[k]=Math.min(HIGH,Math.max(LOW,Math.round(t)))/60;done()};
+const bump=(k,d)=>{if(k==='rounds'){S.rounds=Math.min(20,Math.max(1,S.rounds+d));return done()}
+  const t=secs(k);setLen(k,d<0?(t<=60?t-5:Math.max(60,t-60)):(t<60?Math.min(60,t+5):t+60))};
+let hold=0, rep=0, held=false;
+const drop=()=>{clearTimeout(hold);clearInterval(rep)};
+$('steps').onpointerdown=e=>{const {k,d}=e.target.dataset;held=false;drop();if(d)hold=setTimeout(()=>{held=true;rep=setInterval(()=>bump(k,+d),80)},400)};
+for(const x of ['pointerup','pointercancel','pointerleave'])$('steps').addEventListener(x,drop);
+$('steps').oncontextmenu=e=>e.preventDefault();
+$('steps').onclick=e=>{const {k,d,open}=e.target.dataset;if(open)openPicker(k);else if(d&&!held)bump(k,+d);held=false};
+$('sets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=SETS[b.dataset.i];S.focus=s[1];S.short=s[2];S.long=s[3];done()};
+
+/* time picker */
+const WH={h:[10,'hours'],m:[60,'minutes'],s:[60,'seconds']},ROW=44;let pickKey='focus',typed='',typedAt=0;
+$('wheels').innerHTML=Object.entries(WH).map(([k,[n,l]])=>`<div class="wh"><div class="w" id="w-${k}" data-w="${k}" role="spinbutton" tabindex="0" aria-label="${l}" aria-valuemin="0" aria-valuemax="${n-1}">${Array.from({length:n},(_,i)=>`<b>${i}</b>`).join('')}</div><span>${l}</span></div>`).join('');
+const at=k=>Math.max(0,Math.min(WH[k][0]-1,Math.round($('w-'+k).scrollTop/ROW)));
+const spin=(k,v,b='instant')=>$('w-'+k).scrollTo({top:Math.max(0,Math.min(WH[k][0]-1,v))*ROW,behavior:b});
+const total=()=>at('h')*3600+at('m')*60+at('s');
+const label=()=>{const t=total();$('ok').disabled=t<LOW;$('ok').textContent=t<LOW?'At least 5 sec':'Set '+words(t);for(const k in WH)$('w-'+k).ariaValueNow=at(k)};
+const openPicker=k=>{pickKey=k;$('pick-title').textContent=NAME[k]+' time';$('picker').showModal();const t=secs(k);spin('h',Math.floor(t/3600));spin('m',Math.floor(t/60)%60);spin('s',t%60);label()};
+for(const k in WH){const w=$('w-'+k);w.addEventListener('scroll',label,{passive:true});
+  w.onclick=e=>{if(e.target.tagName==='B')spin(k,+e.target.textContent,matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth')};
+  w.onkeydown=e=>{const v={ArrowDown:at(k)+1,ArrowUp:at(k)-1,PageDown:at(k)+10,PageUp:at(k)-10,Home:0,End:99}[e.key];
+    if(v!==undefined){e.preventDefault();spin(k,v)}
+    else if(/^\d$/.test(e.key)){const now=Date.now();typed=now-typedAt<1200&&+(typed+e.key)<WH[k][0]?typed+e.key:e.key;typedAt=now;spin(k,+typed)}
+    else if(e.key==='Enter'&&!$('ok').disabled)$('ok').click()}}
+$('face').onclick=()=>openPicker(T.mode);
+$('cancel').onclick=()=>$('picker').close();
+$('picker').onclick=e=>{if(e.target===$('picker'))$('picker').close()};
+$('ok').onclick=()=>{setLen(pickKey,total());$('picker').close();if(T.mode===pickKey&&T.dur!==len(pickKey))say('Saved for next time')};
+$('feel').onchange=e=>{S.feel=e.target.value;save();resched();preview()};
+$('pat').onchange=e=>{S.pat=e.target.value;save();resched();preview()};
+$('keep').onchange=e=>{S.last=e.target.value;save()};
+$('cols').onchange=e=>{S.col=e.target.value;show();save();tint()};
+$('tog').onchange=e=>{S[e.target.dataset.k]=e.target.checked;save();resched()};
+$('test').onclick=()=>preview();
+$('wipe').onclick=()=>{S={...DEF};done()};
+
+addEventListener('pointerdown',()=>{if(APP&&T.end&&Date.now()-T.seen>6e5){T.seen=Date.now();save();resched()}clearTimeout(echo);if(pend&&!document.hidden){const p=pend;pend=null;ring(p.twice,true)}if(alarm){hush();if($('picker').open)$('stop').hidden=true}},true);
+$('stop').onclick=()=>{const a=armed;armed=null;hush();$('stop').hidden=true;say(plan());lock();if(a)a.twice===undefined?vib(shape()):ring(a.twice)};
+addEventListener('keydown',e=>{if(!$('stop').hidden){e.preventDefault();$('stop').click();return}if(e.code==='Space'&&!$('picker').open&&!/INPUT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();$('start').click()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return lock();visAt=Date.now();pausedOutside();tick();if(pend){const p=pend;pend=null;ring(p.twice,true)}else if(alarm)alarm.next=0;lock()});
+
+const boot=d=>{let o=d&&d.S?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(o&&o.S){for(const k in DEF)if(typeof o.S[k]===typeof DEF[k])S[k]=o.S[k];
+    if(!FEEL[S.feel])S.feel='light';if(!PAT[S.pat])S.pat='two';if(!KEEP[S.last])S.last='once';if(!COLS.some(c=>c[0]===S.col))S.col='tomato';
+    for(const k of ['focus','short','long'])if(!(S[k]*60>=LOW&&S[k]*60<=HIGH))S[k]=DEF[k];if(!(S.rounds>=1&&S.rounds<=20))S.rounds=4;
+    if(o.T&&NAME[o.T.mode]&&o.T.dur>0)Object.assign(T,o.T)}
+  show();const run=!!T.end;
+  say(plan());if(APP){for(const i of ['keep','keep-l','note','lastbuzz','wake'])$(i).style.display='none'}
+  if(!APP&&run&&navigator.vibrate&&!navigator.userActivation?.hasBeenActive)arm({});
+  pausedOutside();tick();lock();resched();tint();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint);setInterval(tick,250)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,T}));
+if(hot?.ready)hot.ready(boot);else boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
