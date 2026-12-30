@@ -88,7 +88,7 @@ final class Alarms {
       if (before > now && before != t) for (int n = 0; n < 2; n++) am.cancel(pending(c, before, new JSONObject(), n)); // moved or paused
       p.edit().putLong("t", t).putString("item", next == null ? "{}" : next.toString()).commit();
       if (next == null) {
-        TimerService.hide(c);
+        TimerService.hide();
         if (list != null && list.length() > 0) note(c, nm, label, null); else nm.cancel(2);
         return;
       }
