@@ -1,0 +1,22 @@
+ 
+ 
+FAIL updates over version 1.0 with a timer running, minutes left before and after: None None
+FAIL the same timer is still running after the update
+ 
+PASS and pauses
+PASS installs Performing Streamed Install
+Success
+FAIL asks about notifications, Allow tapped
+FAIL Start tapped
+FAIL asks to stay out of battery saving, Allow tapped
+ 
+FAIL alarm is set for the end of focus, minutes: None
+FAIL one tap when Start is pressed []
+FAIL Skip tapped
+FAIL buzz when skipping to break []
+ 
+FAIL alarm moved to the end of the break after the skip, minutes: None
+FAIL Pause tapped
+ 
+PASS no alarm left after pause: None
+PASS no crashes 
