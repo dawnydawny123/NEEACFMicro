@@ -9,6 +9,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.util.Log;
@@ -16,22 +21,36 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Keeps the list of upcoming switches and sets one exact alarm at a time. */
+/**
+ * Keeps the list of coming switches and sets the next one in the phone's alarm clock.
+ *
+ * Rules that keep a buzz from getting lost:
+ * 1. Every switch has a PendingIntent of its own (its time is part of the address). Setting the next switch can never
+ *    change or cancel one that is just being delivered.
+ * 2. A switch only counts as done once the vibrator was started for it, and never before its time.
+ * 3. A second alarm follows 2 seconds later and buzzes only if the first did not.
+ */
 final class Alarms {
   static final String FIRE = "app.quietpomodoro.FIRE", PAUSE = "app.quietpomodoro.PAUSE";
   private static final String CHANNEL = "timer";
+  private static final long BACKUP = 2_000;
 
   private Alarms() {}
 
-  private static SharedPreferences store(Context c) { return c.getSharedPreferences("alarms", Context.MODE_PRIVATE); }
+  static SharedPreferences store(Context c) { return c.getSharedPreferences("alarms", Context.MODE_PRIVATE); }
 
-  /** The page sends this after every start, pause, skip, reset and change of settings. */
+  /** The page sends this after every start, pause, skip, reset, switch and change of settings. */
   static synchronized void setPlan(Context c, String plan) {
     SharedPreferences p = store(c);
     long t = p.getLong("t", 0), now = System.currentTimeMillis();
-    // The page can get here a moment before the alarm for the same switch: never lose that buzz.
-    if (t > 0 && t <= now && now - t < 60_000) fire(c, t, p.getString("pattern", "[]"), p.getInt("strength", 110));
+    boolean due = t > 0 && t <= now && now - t < 60_000 && p.getLong("fired", 0) < t;
     p.edit().putString("plan", plan).commit();
+    if (due) {
+      // The page noticed the switch a moment before the alarm arrived. The alarm is on its way: leave it alone, and
+      // step in only if it has not come after a second.
+      JSONObject item = parse(p.getString("item", "{}"));
+      new Handler(Looper.getMainLooper()).postDelayed(() -> { fire(c, t, item, "app"); arm(c); }, 1_000);
+    }
     arm(c);
   }
 
@@ -47,6 +66,7 @@ final class Alarms {
     return t;
   }
 
+  /** Sets the alarm for the first switch that is still to come. */
   static synchronized void arm(Context c) {
     SharedPreferences p = store(c);
     AlarmManager am = c.getSystemService(AlarmManager.class);
@@ -55,61 +75,81 @@ final class Alarms {
       JSONObject plan = new JSONObject(p.getString("plan", "{}"));
       JSONArray list = plan.optJSONArray("list");
       String label = plan.optString("now", "");
-      int strength = plan.optInt("strength", 110);
-      long now = System.currentTimeMillis();
+      long now = System.currentTimeMillis(), before = p.getLong("t", 0);
       JSONObject next = null, shown = null;
       for (int i = 0; list != null && i < list.length(); i++) {
         JSONObject o = list.getJSONObject(i);
         boolean named = !o.optString("title").isEmpty(); // a one minute warning has no name
         if (o.getLong("t") <= now) { if (named) label = o.getString("title"); continue; }
-        if (next == null) next = o;
+        if (next == null) next = o.put("strength", plan.optInt("strength", 160));
         if (named) { shown = o; break; }
       }
+      long t = next == null ? 0 : next.getLong("t");
+      if (before > now && before != t) for (int n = 0; n < 2; n++) am.cancel(pending(c, before, new JSONObject(), n)); // moved or paused
+      p.edit().putLong("t", t).putString("item", next == null ? "{}" : next.toString()).commit();
       if (next == null) {
-        am.cancel(pending(c, 0, "", 0));
-        p.edit().putLong("t", 0).commit();
         if (list != null && list.length() > 0) note(c, nm, label, null); else nm.cancel(1);
         return;
       }
-      long t = next.getLong("t");
-      String pattern = next.getJSONArray("pattern").toString();
-      p.edit().putLong("t", t).putString("pattern", pattern).putInt("strength", strength).commit();
-      PendingIntent fire = pending(c, t, pattern, strength);
+      boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
       // An alarm clock entry is the one kind that Android always runs on time, also in deep sleep.
-      if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, open(c)), fire);
-      else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, fire);
+      if (exact) am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, open(c)), pending(c, t, next, 0));
+      else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pending(c, t, next, 0));
+      if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t + BACKUP, pending(c, t, next, 1));
       note(c, nm, label, shown);
     } catch (JSONException e) { throw new IllegalStateException("bad plan", e); }
   }
 
-  /** Buzzes once for the switch at time t, whoever gets there first. Returns how long the buzz lasts. */
-  static synchronized long fire(Context c, long t, String pattern, int strength) {
+  /** Buzzes for the switch at time t unless that was done already. Returns how long the phone has to stay awake for it. */
+  static synchronized long fire(Context c, long t, JSONObject item, String from) {
     SharedPreferences p = store(c);
-    if (t == 0 || p.getLong("fired", 0) == t) return 9_000; // the other caller's buzz may still be running
-    p.edit().putLong("fired", t).commit();
-    return buzz(c, pattern, strength);
+    long now = System.currentTimeMillis();
+    if (t == 0 || now < t - 1_000 || p.getLong("fired", 0) >= t) return Math.max(0, p.getLong("until", 0) - now);
+    boolean dark = !c.getSystemService(PowerManager.class).isInteractive();
+    long ms = buzz(c, item.optJSONArray("pattern"), item.optInt("strength", 160), dark);
+    p.edit().putLong("fired", t).putLong("until", now + ms).commit();
+    history(p, t, now, item.optString("title"), from, dark);
+    return ms;
   }
 
-  /** pattern: buzz, pause, buzz ... in ms. strength: 1 to 255. */
-  static long buzz(Context c, String pattern, int strength) {
+  /** pattern: buzz, pause, buzz ... in ms. strength: 1 to 255. again: play it a second time after a short wait. */
+  static long buzz(Context c, JSONArray a, int strength, boolean again) {
+    if (a == null || a.length() == 0) return 0;
+    long once = 0;
+    for (int i = 0; i < a.length(); i++) once += a.optLong(i);
+    int rounds = again && 2 * once + 2_500 <= 8_500 ? 2 : 1, n = a.length() + 1;
+    long[] times = new long[n * rounds];
+    int[] power = new int[n * rounds];
+    long sum = 0;
+    for (int r = 0; r < rounds; r++) {
+      times[r * n] = r == 0 ? 0 : 2_500;
+      for (int i = 0; i < a.length(); i++) { times[r * n + i + 1] = a.optLong(i); power[r * n + i + 1] = i % 2 == 0 ? Math.max(1, Math.min(255, strength)) : 0; }
+    }
+    for (long x : times) sum += x;
+    Log.i("QuietBuzz", "buzz " + a + " strength " + strength + " x" + rounds);
+    Vibrator v = c.getSystemService(Vibrator.class);
+    // Alarm use: allowed from the background, in Silent mode and in Battery Saver.
+    v.vibrate(v.hasAmplitudeControl() ? VibrationEffect.createWaveform(times, power, -1) : VibrationEffect.createWaveform(times, -1),
+        new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+    return sum;
+  }
+
+  static JSONObject parse(String s) { try { return new JSONObject(s == null ? "{}" : s); } catch (JSONException e) { return new JSONObject(); } }
+
+  /** The last 40 buzzes, newest first, for the list in the app. */
+  private static void history(SharedPreferences p, long due, long at, String title, String from, boolean dark) {
     try {
-      JSONArray a = new JSONArray(pattern);
-      if (a.length() == 0) return 0;
-      long[] times = new long[a.length() + 1];
-      int[] power = new int[times.length];
-      long sum = 0;
-      for (int i = 0; i < a.length(); i++) { times[i + 1] = a.getLong(i); power[i + 1] = i % 2 == 0 ? Math.max(1, Math.min(255, strength)) : 0; sum += times[i + 1]; }
-      Log.i("QuietBuzz", "buzz " + pattern + " strength " + strength);
-      Vibrator v = c.getSystemService(Vibrator.class);
-      // Alarm use: allowed from the background, in Silent mode and in Battery Saver.
-      v.vibrate(v.hasAmplitudeControl() ? VibrationEffect.createWaveform(times, power, -1) : VibrationEffect.createWaveform(times, -1),
-          new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-      return sum;
-    } catch (JSONException e) { throw new IllegalStateException("bad pattern", e); }
+      JSONArray old = new JSONArray(p.getString("history", "[]")), all = new JSONArray();
+      all.put(new JSONObject().put("due", due).put("late", at - due).put("title", title).put("from", from).put("dark", dark));
+      for (int i = 0; i < Math.min(39, old.length()); i++) all.put(old.get(i));
+      p.edit().putString("history", all.toString()).commit();
+      Log.i("QuietFire", due + " late " + (at - due) + " from " + from + (dark ? " dark" : " lit"));
+    } catch (JSONException e) { p.edit().remove("history").commit(); }
   }
 
-  private static PendingIntent pending(Context c, long t, String pattern, int strength) {
-    Intent i = new Intent(c, AlarmReceiver.class).setAction(FIRE).putExtra("t", t).putExtra("pattern", pattern).putExtra("strength", strength);
+  private static PendingIntent pending(Context c, long t, JSONObject item, int which) {
+    Intent i = new Intent(c, AlarmReceiver.class).setAction(FIRE).setData(Uri.parse("quiet:" + t + "/" + which)).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+        .putExtra("t", t).putExtra("item", item.toString()).putExtra("from", which == 0 ? "alarm" : "backup");
     return PendingIntent.getBroadcast(c, 1, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
   }
 

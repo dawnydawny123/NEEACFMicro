@@ -109,7 +109,7 @@ label:has(:focus-visible){outline:3px solid var(--a);outline-offset:2px}
     <p class="tip" id="keep-l">How long</p>
     <div class="pick" id="keep" role="group" aria-labelledby="keep-l"></div>
     <button id="test">Feel it now</button>
-    <p class="tip" id="tip">The pattern plays twice when a break starts and three times when focus starts, so you can tell without looking. Pressing Start gives one tap, so you know vibration is working. It buzzes with the screen off too.</p>
+    <p class="tip" id="tip">The pattern plays twice when a break starts and three times when focus starts, so you can tell without looking. Pressing Start gives one tap, so you know vibration is working. With the screen off, the whole pattern plays a second time a moment later.</p>
     <p class="tip" id="lastbuzz" hidden></p>
   </fieldset>
   <fieldset><legend>Time</legend>
@@ -119,6 +119,7 @@ label:has(:focus-visible){outline:3px solid var(--a);outline-offset:2px}
   </fieldset>
   <fieldset><legend>Behavior</legend><div id="tog"></div></fieldset>
   <fieldset><legend>Color</legend><div class="pick" id="cols"></div></fieldset>
+  <fieldset id="hist" hidden><legend>Recent buzzes</legend><div id="buzzes"></div></fieldset>
   <p class="tip" id="note"></p>
   <button id="wipe">Restore the original settings</button>
 </section>
@@ -144,7 +145,7 @@ const $=i=>document.getElementById(i), KEY='quiet-pomodoro-1', NS=n=>Math.round(
 const APP=window.QuietApp; /* the Android side: it owns every buzz at a switch */
 const DEF={focus:25,short:5,long:15,rounds:4,feel:'light',pat:'two',warn:false,autoBreak:true,autoFocus:true,last:'once',col:'tomato'};
 const LOW=5, HIGH=35999, KEYS=['focus','short','long','rounds']; /* lengths are kept in minutes, fractions allowed */
-const FEEL={feather:['Feather',70,60],light:['Light',140,120],medium:['Medium',260,190],strong:['Strong',450,255]};
+const FEEL={feather:['Feather',70,60],light:['Light',140,150],medium:['Medium',260,190],strong:['Strong',450,255]};
 const KEEP={once:['Once',0],some:['15 seconds',15e3],tap:['Until I tap',12e4]};
 const PAT={one:['One pulse',u=>[u*1.8]],two:['Two taps',u=>[u,130,u]],wave:['Slow wave',u=>[u*.8,110,u*1.3,110,u*1.9]]};
 const SETS=[['Tiny',10,2,5],['Classic',25,5,15],['Deep',50,10,20]];
@@ -207,7 +208,7 @@ const secs=k=>Math.round(S[k]*60), two=n=>String(n).padStart(2,'0');
 const clock=t=>{const h=Math.floor(t/3600),m=two(Math.floor(t/60)%60),x=two(t%60);return h?`${h}:${m}:${x}`:`${m}:${x}`};
 const words=t=>[[Math.floor(t/3600),'hr'],[Math.floor(t/60)%60,'min'],[t%60,'sec']].filter(p=>p[0]).map(p=>p.join(' ')).join(' ')||'0 sec';
 const len=m=>secs(m)*1000, left=()=>T.end?Math.max(0,T.end-Date.now()):T.left;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,T}))}catch{}};
+const save=()=>{if(APP)return APP.save(JSON.stringify({S,T}));try{localStorage.setItem(KEY,JSON.stringify({S,T}))}catch{}};
 const say=t=>$('msg').textContent=t;
 const nextMode=()=>T.mode!=='focus'?'focus':T.round>=S.rounds?'long':'short';
 const plan=()=>{const n=nextMode();return `${NAME[n]} next, ${words(secs(n))}`};
@@ -241,7 +242,7 @@ const hideUndo=()=>{undo=null;clearTimeout(undoT);$('undo').hidden=true};
 const mark=()=>{if(left()<T.dur){undo={...T};$('undo').hidden=false;clearTimeout(undoT);undoT=setTimeout(()=>{hideUndo();say(plan())},9000)}else hideUndo()};
 const after=t=>{T.late=false;T.seen=Date.now();say(t);lock();save();draw();resched()};
 
-$('start').onclick=()=>{hideUndo();if(T.end){T.left=left();T.end=0;after('Paused')}else{T.end=Date.now()+T.left;after(plan());if(vib([FEEL[S.feel][1]])===false)arm({})}};
+$('start').onclick=()=>{hideUndo();if(T.end){T.left=left();T.end=0;after('Paused')}else{T.end=Date.now()+T.left;after(plan());if(vib([FEEL[S.feel][1]])===false)arm({});if(APP)APP.keepRunning()}};
 $('reset').onclick=()=>{mark();T.end=0;T.dur=T.left=len(T.mode);T.warned=false;after(undo?'Timer reset':plan())};
 $('skip').onclick=()=>{mark();move(nextMode());const go=T.mode==='focus'?S.autoFocus:S.autoBreak;if(go)T.end=Date.now()+T.dur;after(NAME[T.mode]+(go?' started':' is ready'));ring(T.mode==='focus',false,true)};
 $('tabs').onclick=e=>{const m=e.target.dataset.m;if(!m||m===T.mode)return;const go=!!T.end;mark();T.mode=m;T.dur=T.left=len(m);T.end=go?Date.now()+T.dur:0;T.warned=false;after(NAME[m]+(go?' started':' is ready'));ring(m==='focus',false,true)};
@@ -264,7 +265,11 @@ const upcoming=()=>{const out=[];if(!T.end)return out;let t=T.end,m=T.mode,r=T.r
     out.push({t,mode:n});if(!(n==='focus'?S.autoFocus:S.autoBreak))break;t+=len(n);m=n}return out};
 const resched=()=>{if(!APP)return;const list=[];let from=T.end-T.dur,m=T.mode;
   for(const w of upcoming()){if(S.warn&&m==='focus'&&w.t-from>9e4)list.push({t:w.t-6e4,title:'',pattern:[FEEL[S.feel][1]]});list.push({t:w.t,title:title(w.mode),pattern:cycle(w.mode==='focus').slice(0,-1)});from=w.t;m=w.mode}
-  APP.schedule(JSON.stringify({now:title(T.mode),strength:FEEL[S.feel][2],list}))};
+  APP.schedule(JSON.stringify({now:title(T.mode),strength:FEEL[S.feel][2],list}));setTimeout(buzzes,1500)};
+const buzzes=()=>{if(!APP)return;let a=[];try{a=JSON.parse(APP.history())}catch{}$('hist').hidden=!a.length;
+  $('buzzes').replaceChildren(...a.slice(0,12).map(b=>{const d=document.createElement('div');d.className='row';const l=document.createElement('span'),r=document.createElement('span');
+    l.textContent=new Date(b.due).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+' '+(b.title||'One minute left');
+    r.textContent=(b.late<1500?'on time':Math.round(b.late/1000)+' sec late')+(b.dark?', screen off':'');d.append(l,r);return d}))};
 /* paused from the notification while this page was closed */
 const pausedOutside=()=>{if(!APP)return;const x=+APP.paused();if(!x||!T.end)return;while(T.end&&T.end<=x)finish();if(T.end){T.left=T.end-x;T.end=0}hideUndo();after('Paused')};
 const rgb=e=>{const c=getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number);return (0xff000000|c[0]<<16|c[1]<<8|c[2])|0};
@@ -318,7 +323,8 @@ $('stop').onclick=()=>{const a=armed;armed=null;hush();$('stop').hidden=true;say
 addEventListener('keydown',e=>{if(!$('stop').hidden){e.preventDefault();$('stop').click();return}if(e.code==='Space'&&!$('picker').open&&!/INPUT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();$('start').click()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return lock();visAt=Date.now();pausedOutside();tick();if(pend){const p=pend;pend=null;ring(p.twice,true)}else if(alarm)alarm.next=0;lock()});
 
-const boot=d=>{let o=d&&d.S?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+const boot=d=>{let o=d&&d.S?d:null;if(!o&&APP)try{o=JSON.parse(APP.load())}catch{}
+  if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(o&&o.S){for(const k in DEF)if(typeof o.S[k]===typeof DEF[k])S[k]=o.S[k];
     if(!FEEL[S.feel])S.feel='light';if(!PAT[S.pat])S.pat='two';if(!KEEP[S.last])S.last='once';if(!COLS.some(c=>c[0]===S.col))S.col='tomato';
     for(const k of ['focus','short','long'])if(!(S[k]*60>=LOW&&S[k]*60<=HIGH))S[k]=DEF[k];if(!(S.rounds>=1&&S.rounds<=20))S.rounds=4;

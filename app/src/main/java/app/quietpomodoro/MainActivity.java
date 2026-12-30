@@ -62,7 +62,19 @@ public class MainActivity extends Activity {
 
   private class Bridge {
     @JavascriptInterface public void schedule(String plan) { Alarms.setPlan(getApplicationContext(), plan); }
-    @JavascriptInterface public void vibrate(String pattern, int strength) { Alarms.buzz(getApplicationContext(), pattern, strength); }
+    @JavascriptInterface public void vibrate(String pattern, int strength) { try { Alarms.buzz(getApplicationContext(), new org.json.JSONArray(pattern), strength, false); } catch (org.json.JSONException e) { throw new IllegalArgumentException(e); } }
+    /** Written to the phone at once, so nothing is lost if Android closes the app a second later. */
+    @JavascriptInterface public void save(String state) { Alarms.store(getApplicationContext()).edit().putString("state", state).commit(); }
+    @JavascriptInterface public String load() { return Alarms.store(getApplicationContext()).getString("state", ""); }
+    @JavascriptInterface public String history() { return Alarms.store(getApplicationContext()).getString("history", "[]"); }
+    /** Asks once to be left out of battery saving, which some phones use to stop apps. */
+    @JavascriptInterface public void keepRunning() {
+      android.content.SharedPreferences p = Alarms.store(getApplicationContext());
+      if (p.getBoolean("asked", false) || getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())) return;
+      p.edit().putBoolean("asked", true).commit();
+      try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + getPackageName()))); }
+      catch (android.content.ActivityNotFoundException e) { android.util.Log.w("Quiet", "no battery setting on this phone"); }
+    }
     /** When the timer was paused from the notification, or 0. */
     @JavascriptInterface public String paused() { return String.valueOf(Alarms.takePause(getApplicationContext())); }
     @JavascriptInterface public void tint(int ground, int paper) { runOnUiThread(() -> { if (!isDestroyed()) paint(ground, paper); }); }

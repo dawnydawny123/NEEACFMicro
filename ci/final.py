@@ -19,10 +19,10 @@ def alarm():
     m = re.search(r'= \+(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?', b)
     return round(int(m[1] or 0) * 60 + int(m[2] or 0) + int(m[3] or 0) / 60, 1) if m else None
 def buzz(): return re.findall(r'QuietBuzz: buzz (\[.*?\])', adb('logcat', '-d', '-s', 'QuietBuzz:I'))
-r = adb('install', 'QuietPomodoro.apk'); say('Success' in r, 'installs', r.strip()[-80:])
+r = adb('install', '-r', 'QuietPomodoro.apk'); say('Success' in r, 'installs', r.strip()[-80:])
 adb('shell', 'am', 'start', '-n', 'app.quietpomodoro/.MainActivity'); time.sleep(12); shot('1_first_open')
 say(button('Allow'), 'asks about notifications, Allow tapped'); shot('2_ready')
-adb('logcat', '-c'); say(button('Start'), 'Start tapped'); shot('3_started'); a = alarm()
+adb('logcat', '-c'); say(button('Start'), 'Start tapped'); shot('3_started'); say(button('Allow'), 'asks to stay out of battery saving, Allow tapped'); shot('3b_after'); a = alarm()
 say(a and 23 < a <= 25, 'alarm is set for the end of focus, minutes:', a); say(len(buzz()) == 1, 'one tap when Start is pressed', buzz())
 say(button('Skip'), 'Skip tapped'); say(len(buzz()) == 2, 'buzz when skipping to break', buzz()); shot('4_break'); a = alarm(); say(a and 3 < a <= 5, 'alarm moved to the end of the break after the skip, minutes:', a)
 say(button('Pause'), 'Pause tapped'); a = alarm(); say(a is None, 'no alarm left after pause:', a)
