@@ -1,0 +1,77 @@
+[
+ {
+  "name": "screen off",
+  "ok": true,
+  "detail": "4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.0] s"
+ },
+ {
+  "name": "break and focus feel different",
+  "ok": true,
+  "detail": "[7, 11, 7, 11]"
+ },
+ {
+  "name": "phone accepted the vibrations",
+  "ok": true,
+  "detail": "6 entries"
+ },
+ {
+  "name": "app swiped away and its process ended",
+  "ok": true,
+  "detail": "4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.0] s"
+ },
+ {
+  "name": "phone on silent with Battery Saver",
+  "ok": true,
+  "detail": "4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.0] s"
+ },
+ {
+  "name": "phone accepted them on silent",
+  "ok": true,
+  "detail": "16 entries"
+ },
+ {
+  "name": "skip to break, then screen off",
+  "ok": true,
+  "detail": "2 of 2 buzzes, late by [0.0, 0.0] s"
+ },
+ {
+  "name": "paused, so no buzz",
+  "ok": true,
+  "detail": "0 of 0 buzzes, late by [] s"
+ },
+ {
+  "name": "screen on: one buzz for each switch",
+  "ok": true,
+  "detail": "2 of 2 buzzes, late by [0.0, 0.0] s"
+ },
+ {
+  "name": "screen shows the right timer",
+  "ok": true,
+  "detail": "Round 2 of 2 00:29"
+ },
+ {
+  "name": "no crash after 150 fast taps",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "timer is still running",
+  "ok": true,
+  "detail": "1798653624.181 vs 1798653624.181"
+ },
+ {
+  "name": "and still buzzes",
+  "ok": true,
+  "detail": "1 of 1 buzzes, late by [0.0] s"
+ },
+ {
+  "name": "list of recent buzzes",
+  "ok": true,
+  "detail": "6:00:24 PM Break\non time\n5:58:59 PM Focus\non time\n5:58:34 PM"
+ },
+ {
+  "name": "phone restarted in the middle",
+  "ok": true,
+  "detail": "1 of 1 buzzes, late by [0.0] s"
+ }
+]

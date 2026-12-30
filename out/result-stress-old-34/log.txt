@@ -1,0 +1,9 @@
+PASS app open, screen on 27 switches, 0 missed, 0 at a wrong time, latest 0.05 s
+   from: {'inside': 0, 'alarm': 0, 'app': 0, 'backup': 0}
+PASS another app in front 27 switches, 0 missed, 0 at a wrong time, latest 0.05 s
+   from: {'inside': 0, 'alarm': 0, 'app': 0, 'backup': 0}
+## paused and started again just before the end
+   left: 3.1
+PASS switch 3 seconds after a restart 1 of 1 buzzes, late by [0.2] s
+PASS screen off 27 switches, 0 missed, 0 at a wrong time, latest 0.02 s
+   from: {'inside': 0, 'alarm': 0, 'app': 0, 'backup': 0}

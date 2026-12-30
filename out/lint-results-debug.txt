@@ -10,13 +10,13 @@
 /home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:93: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
       p.edit().putLong("t", t).putString("item", next == null ? "{}" : next.toString()).commit();
                                                                                         ~~~~~~~~
-/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:119: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:121: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
     p.edit().putLong("fired", t).putLong("until", now + ms).commit();
                                                             ~~~~~~~~
-/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:154: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:156: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
       p.edit().putString("history", all.toString()).commit();
                                                     ~~~~~~~~
-/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:156: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:158: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
     } catch (JSONException e) { p.edit().remove("history").commit(); }
                                                            ~~~~~~~~
 /home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/MainActivity.java:71: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]

@@ -1,2 +1,47 @@
 ## screen off
    screen: Asleep | deep sleep: Unable to go deep idle; stopped at INACTIVE
+PASS screen off 4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.0] s
+PASS break and focus feel different [7, 11, 7, 11]
+   vibrator service:
+     createTime: 12-30 17:50:47.717, startTime: 12-30 17:50:47.717, endTime: null, durationMs: -1, status: running, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz
+     createTime: 12-30 17:48:19.485, startTime: 12-30 17:48:19.488, endTime: 12-30 17:48:19.676, durationMs: 191, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}], repeat=-1}}, originalEffect: null, scale: 0.00, callerInfo: CallerInfo{ attrs=VibrationAttributes: Usage=ALARM Audio Usage= 
+     createTime: 12-30 17:48:42.900, startTime: 12-30 17:48:42.902, endTime: 12-30 17:48:43.050, durationMs: 149, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}], repeat=-1}}, originalEffect: null, scale: 0.00, callerInfo: CallerInfo{ attrs=VibrationAttributes: Usage=ALARM Audio Usage= 
+     createTime: 12-30 17:49:17.718, startTime: 12-30 17:49:17.722, endTime: 12-30 17:49:22.621, durationMs: 4903, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude
+     createTime: 12-30 17:49:42.717, startTime: 12-30 17:49:42.717, endTime: 12-30 17:49:49.198, durationMs: 6482, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude
+     createTime: 12-30 17:50:17.712, startTime: 12-30 17:50:17.712, endTime: 12-30 17:50:22.612, durationMs: 4901, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude
+PASS phone accepted the vibrations 6 entries
+## app swiped away and its process ended
+   process after kill: '2998'
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at INACTIVE
+PASS app swiped away and its process ended 4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.0] s
+## phone on silent with Battery Saver
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at QUICK_DOZE_DELAY
+PASS phone on silent with Battery Saver 4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.0] s
+     createTime: 12-30 17:53:23.916, startTime: 12-30 17:53:23.917, endTime: 12-30 17:53:24.062, durationMs: 146, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}], repeat=-1}}, originalEffect: null, scale: 0.00, callerInfo: CallerInfo{ attrs=VibrationAttributes: Usage=ALARM Audio Usage= 
+     createTime: 12-30 17:53:58.712, startTime: 12-30 17:53:58.712, endTime: 12-30 17:54:03.613, durationMs: 4900, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude
+     createTime: 12-30 17:54:23.711, startTime: 12-30 17:54:23.711, endTime: 12-30 17:54:30.191, durationMs: 6480, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude
+     createTime: 12-30 17:54:58.717, startTime: 12-30 17:54:58.717, endTime: 12-30 17:55:03.617, durationMs: 4901, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.5882353, frequencyHz=0.0, duration=140}, Step{amplitude
+PASS phone accepted them on silent 16 entries
+## skip
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at INACTIVE
+PASS skip to break, then screen off 2 of 2 buzzes, late by [0.0, 0.0] s
+## pause
+   screen: Asleep | deep sleep: Now forced in to deep idle mode
+PASS paused, so no buzz 0 of 0 buzzes, late by [] s
+## screen on, app open
+PASS screen on: one buzz for each switch 2 of 2 buzzes, late by [0.0, 0.0] s
+PASS screen shows the right timer Round 2 of 2 00:29
+## very fast taps
+PASS no crash after 150 fast taps 
+## closed by Android one second after Start, then opened again
+PASS timer is still running 1798653624.181 vs 1798653624.181
+PASS and still buzzes 1 of 1 buzzes, late by [0.0] s
+PASS list of recent buzzes 6:00:24 PM Break
+on time
+5:58:59 PM Focus
+on time
+5:58:34 PM
+## restart
+   seconds left when back: -8
+PASS phone restarted in the middle 1 of 1 buzzes, late by [0.0] s
+
