@@ -1,21 +1,30 @@
-/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:34: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:47: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
     p.edit().putString("plan", plan).commit();
                                      ~~~~~~~~
-/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:40: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:59: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
     store(c).edit().putString("plan", "{}").putLong("paused", System.currentTimeMillis()).commit();
                                                                                           ~~~~~~~~
-/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:46: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:65: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
     if (t > 0) store(c).edit().putLong("paused", 0).commit();
                                                     ~~~~~~~~
-/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:70: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
-        p.edit().putLong("t", 0).commit();
-                                 ~~~~~~~~
-/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:76: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
-      p.edit().putLong("t", t).putString("pattern", pattern).putInt("strength", strength).commit();
-                                                                                          ~~~~~~~~
 /home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:89: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
-    p.edit().putLong("fired", t).commit();
-                                 ~~~~~~~~
+      p.edit().putLong("t", t).putString("item", next == null ? "{}" : next.toString()).commit();
+                                                                                        ~~~~~~~~
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:111: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+    p.edit().putLong("fired", t).putLong("until", now + ms).commit();
+                                                            ~~~~~~~~
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:146: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+      p.edit().putString("history", all.toString()).commit();
+                                                    ~~~~~~~~
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/Alarms.java:148: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+    } catch (JSONException e) { p.edit().remove("history").commit(); }
+                                                           ~~~~~~~~
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/MainActivity.java:71: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+    @JavascriptInterface public void save(String state) { Alarms.store(getApplicationContext()).edit().putString("state", state).commit(); }
+                                                                                                                                 ~~~~~~~~
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/MainActivity.java:78: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+      p.edit().putBoolean("asked", true).commit();
+                                         ~~~~~~~~
 
    Explanation for issues of type "ApplySharedPref":
    Consider using apply() instead of commit on shared preferences. Whereas
@@ -23,7 +32,7 @@
    will handle it in the background.
 
 /home/runner/work/NEEACFMicro/NEEACFMicro/app/build.gradle:5: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
-  defaultConfig { applicationId 'app.quietpomodoro'; minSdk 26; targetSdk 35; versionCode 1; versionName '1.0' }
+  defaultConfig { applicationId 'app.quietpomodoro'; minSdk 26; targetSdk 35; versionCode 2; versionName '1.1' }
                                                                 ~~~~~~~~~~~~
 
    Explanation for issues of type "OldTargetApi":
@@ -44,6 +53,22 @@
 
    https://developer.android.com/distribute/best-practices/develop/target-sdk.html
 
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/MainActivity.java:79: Warning: Use of REQUEST_IGNORE_BATTERY_OPTIMIZATIONS violates the Play Store Content Policy regarding acceptable use cases, as described in https://developer.android.com/training/monitoring-device-state/doze-standby.html [BatteryLife]
+      try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + getPackageName()))); }
+                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "BatteryLife":
+   This issue flags code that either
+   * negatively affects battery life, or
+   * uses APIs that have recently changed behavior to prevent background tasks
+   from consuming memory and battery excessively.
+
+   Generally, you should be using WorkManager instead.
+
+   For more details on how to update your code, please see
+   https://developer.android.com/topic/performance/background-optimization
+
+
 /home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/java/app/quietpomodoro/MainActivity.java:25: Warning: Using setJavaScriptEnabled can introduce XSS vulnerabilities into your application, review carefully [SetJavaScriptEnabled]
     web.getSettings().setJavaScriptEnabled(true);
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -55,7 +80,7 @@
    https://goo.gle/SetJavaScriptEnabled
    https://developer.android.com/training/articles/security-tips
 
-/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/AndroidManifest.xml:8: Warning: The attribute android:allowBackup is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute android:dataExtractionRules specifying an @xml resource which configures cloud backups and device transfers on Android 12 and higher. [DataExtractionRules]
+/home/runner/work/NEEACFMicro/NEEACFMicro/app/src/main/AndroidManifest.xml:11: Warning: The attribute android:allowBackup is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute android:dataExtractionRules specifying an @xml resource which configures cloud backups and device transfers on Android 12 and higher. [DataExtractionRules]
   <application android:label="Quiet pomodoro" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="false">
                                                                                                                                  ~~~~~
 
@@ -86,4 +111,4 @@
    where the version qualifier is less than or equal to the minSdkVersion,
    where the contents should be merged into the best folder.
 
-0 errors, 10 warnings
+0 errors, 14 warnings
