@@ -74,7 +74,7 @@ def vibrator():
     t = sh('dumpsys vibrator_manager') + (sh('dumpsys vibrator') if API < 33 else '')
     return [l.strip() for l in t.splitlines() if PKG in l]
 def check(name, ok, detail=''):
-    results.append(dict(name=name, ok=bool(ok), detail=str(detail))); say('PASS' if ok else 'FAIL', name, detail)
+    results.append(dict(name=name, ok=bool(ok), detail=str(detail))); print(f"::{'notice' if ok else 'error'} title={name}::{str(detail)[:300]}".replace('\n', ' '), flush=True); say('PASS' if ok else 'FAIL', name, detail)
 def expect(name, at, got, slack=3):
     off = [round(g - a, 1) for g, a in zip([g for g, _ in got], at)]
     check(name, len(got) == len(at) and all(-1 <= o <= slack for o in off), f'{len(got)} of {len(at)} buzzes, late by {off} s')

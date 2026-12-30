@@ -88,6 +88,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {ref: quiet-pomodoro}
       - uses: actions/download-artifact@v4
         with: {path: got}
       - run: |
@@ -95,4 +96,4 @@ jobs:
           for d in got/result-*; do cp -r "$d" out/; done || true
           echo "${{ github.sha }} build=${{ needs.build.result }} test=${{ needs.test.result }} stress=${{ needs.stress.result }}" > out/status.txt
           git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add -f out && git commit -m "Test results" && git pull --rebase -X theirs origin quiet-pomodoro && git push origin HEAD:quiet-pomodoro
+          git add -f out && git commit -m "Test results" && (git push origin HEAD:quiet-pomodoro || (git pull --rebase -X theirs origin quiet-pomodoro && git push origin HEAD:quiet-pomodoro))

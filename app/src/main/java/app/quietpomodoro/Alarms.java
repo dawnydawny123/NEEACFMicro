@@ -88,7 +88,8 @@ final class Alarms {
       if (before > now && before != t) for (int n = 0; n < 2; n++) am.cancel(pending(c, before, new JSONObject(), n)); // moved or paused
       p.edit().putLong("t", t).putString("item", next == null ? "{}" : next.toString()).commit();
       if (next == null) {
-        if (list != null && list.length() > 0) note(c, nm, label, null); else nm.cancel(1);
+        TimerService.hide(c);
+        if (list != null && list.length() > 0) note(c, nm, label, null); else nm.cancel(2);
         return;
       }
       boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
@@ -157,6 +158,11 @@ final class Alarms {
     return PendingIntent.getActivity(c, 2, new Intent(c, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
   }
 
+  static Notification plain(Context c) {
+    c.getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(CHANNEL, "Timer", NotificationManager.IMPORTANCE_LOW));
+    return new Notification.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_note).setContentTitle("Quiet pomodoro").build();
+  }
+
   /** A silent line on the lock screen with the time left. The buzz never depends on it. */
   private static void note(Context c, NotificationManager nm, String label, JSONObject next) throws JSONException {
     NotificationChannel ch = new NotificationChannel(CHANNEL, "Timer", NotificationManager.IMPORTANCE_LOW);
@@ -168,6 +174,7 @@ final class Alarms {
     if (next != null) n.setContentText(next.getString("title") + " next").setOngoing(true).setShowWhen(true).setWhen(next.getLong("t")).setUsesChronometer(true).setChronometerCountDown(true)
         .addAction(new Notification.Action.Builder(null, "Pause", PendingIntent.getBroadcast(c, 3, new Intent(c, AlarmReceiver.class).setAction(PAUSE), PendingIntent.FLAG_IMMUTABLE)).build());
     else n.setContentText("Open the app to start").setAutoCancel(true);
-    nm.notify(1, n.build());
+    if (next == null) nm.notify(2, n.build());
+    else { nm.cancel(2); if (!TimerService.show(c, n.build())) nm.notify(1, n.build()); }
   }
 }

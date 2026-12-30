@@ -47,6 +47,10 @@ public class MainActivity extends Activity {
     if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 1);
   }
 
+  // Out of sight the page sleeps. The phone's alarms do all the work, so the page can't get in their way.
+  @Override protected void onStart() { super.onStart(); web.resumeTimers(); web.onResume(); }
+  @Override protected void onStop() { web.onPause(); web.pauseTimers(); super.onStop(); }
+
   @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
   private void paint(int ground, int paper) {

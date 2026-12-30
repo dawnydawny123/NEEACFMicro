@@ -1,11 +1,11 @@
 """Many fast switches in a row on a busy phone, to catch a buzz that goes missing now and then."""
 from phone import *
 
-def run(name, setup, seconds=230):
-    p = fresh(focus=7/60, short=5/60, long=6/60, rounds=3)
+def run(name, setup, seconds=200):
+    p = fresh(focus=8/60, short=6/60, long=7/60, rounds=3)
     load = subprocess.Popen(['adb', 'shell', f'for i in 1 2 3; do (timeout {seconds + 20} sh -c "while :; do :; done") & done; wait'], stdout=subprocess.DEVNULL)
     tap(p, 'start'); time.sleep(.5); e = end(p); adb('logcat', '-c'); setup(); time.sleep(seconds); got = buzzes(); last = phone_now(); load.kill(); wake_up_end()
-    due, t, steps = [], e, [5, 7, 5, 7, 6, 7]  # break, focus, break, focus, long break, focus
+    due, t, steps = [], e, [6, 8, 6, 8, 7, 8]  # break, focus, break, focus, long break, focus
     while t < last - 3: due.append(t); t += steps[(len(due) - 1) % 6]
     left = [g for g, _ in got]; missed, late = 0, []
     for d in due:

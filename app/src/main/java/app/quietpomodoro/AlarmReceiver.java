@@ -16,7 +16,11 @@ public class AlarmReceiver extends BroadcastReceiver {
     awake.acquire(10_000);
     long ms = Alarms.fire(c, i.getLongExtra("t", 0), Alarms.parse(i.getStringExtra("item")), String.valueOf(i.getStringExtra("from")));
     Alarms.arm(c);
-    PendingResult hold = goAsync(); // stay alive until the pattern has finished, or the phone cuts it short
-    new Handler(Looper.getMainLooper()).postDelayed(() -> { if (awake.isHeld()) awake.release(); hold.finish(); }, Math.min(9_000, ms + 300));
+    // The service keeps the app alive while the pattern plays. Only without it does this alarm have to wait, and then
+    // briefly: the next alarm is not delivered before this one is finished.
+    PendingResult hold = goAsync();
+    Handler h = new Handler(Looper.getMainLooper());
+    h.postDelayed(hold::finish, TimerService.on ? 50 : Math.min(4_000, ms + 300));
+    h.postDelayed(() -> { if (awake.isHeld()) awake.release(); }, Math.min(9_500, ms + 300));
   }
 }
