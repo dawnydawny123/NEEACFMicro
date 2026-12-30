@@ -7,7 +7,7 @@
  {
   "name": "another app in front",
   "ok": true,
-  "detail": "27 switches, 0 missed, 0 at a wrong time, latest 0.05 s"
+  "detail": "27 switches, 0 missed, 0 at a wrong time, latest 0.01 s"
  },
  {
   "name": "switch 3 seconds after a restart",
@@ -17,6 +17,6 @@
  {
   "name": "screen off",
   "ok": true,
-  "detail": "27 switches, 0 missed, 0 at a wrong time, latest 0.04 s"
+  "detail": "27 switches, 0 missed, 0 at a wrong time, latest 0.03 s"
  }
 ]
