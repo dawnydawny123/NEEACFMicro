@@ -1,0 +1,27 @@
+ 
+    user:0 pendingSend:false time:1798652858954 = 2026-12-30 17:47:38.954 = +4m49s24ms
+ 
+    user:0 pendingSend:false time:1798652858954 = 2026-12-30 17:47:38.954 = +4m43s953ms
+PASS updates over version 1.0 with a timer running, minutes left before and after: 4.8 4.7
+PASS the same timer is still running after the update
+ 
+    user:0 pendingSend:false time:1798652858954 = 2026-12-30 17:47:38.954 = +4m23s411ms
+FAIL and pauses
+PASS installs Performing Streamed Install
+Success
+PASS asks about notifications, Allow tapped
+PASS Start tapped
+PASS asks to stay out of battery saving, Allow tapped
+ 
+    user:0 pendingSend:false time:1798654123640 = 2026-12-30 18:08:43.640 = +24m51s468ms
+PASS alarm is set for the end of focus, minutes: 24.9
+PASS one tap when Start is pressed ['[140]']
+PASS Skip tapped
+PASS buzz when skipping to break ['[140]', '[140,130,140,380,140,130,140]']
+ 
+    user:0 pendingSend:false time:1798652934215 = 2026-12-30 17:48:54.215 = +4m56s682ms
+PASS alarm moved to the end of the break after the skip, minutes: 4.9
+PASS Pause tapped
+ 
+PASS no alarm left after pause: None
+PASS no crashes 
