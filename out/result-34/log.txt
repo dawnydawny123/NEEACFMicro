@@ -1,14 +1,37 @@
-Traceback (most recent call last):
-  File "/home/runner/work/NEEACFMicro/NEEACFMicro/ci/test.py", line 84, in <module>
-    p = launch(); shot('1_open'); tap(p, 'start'); time.sleep(1); shot('2_running'); sh('cmd statusbar expand-notifications'); time.sleep(2); shot('3_notification'); sh('cmd statusbar collapse'); tap(p, 'reset')
-                                  ~~~^^^^^^^^^^^^
-  File "/home/runner/work/NEEACFMicro/NEEACFMicro/ci/test.py", line 57, in tap
-    def tap(p, i): p.js(f"document.getElementById('{i}').click()")
-                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/NEEACFMicro/NEEACFMicro/ci/test.py", line 42, in js
-    if 'exceptionDetails' in m['result']: raise RuntimeError(m['result']['exceptionDetails'])
-                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: {'exceptionId': 1, 'text': 'Uncaught', 'lineNumber': 0, 'columnNumber': 32, 'scriptId': '3', 'exception': {'type': 'object', 'subtype': 'error', 'className': 'TypeError', 'description': "TypeError: Cannot read properties of null (reading 'click')\n    at <anonymous>:1:33", 'objectId': '8152455672773952796.1.2'}}
-
-FAIL test ran to the end {'exceptionId': 1, 'text': 'Uncaught', 'lineNumber': 0, 'columnNumber': 32, 'scriptId': '3', 'exception': {'type': 'object', 'subtype': 'error', 'className': 'TypeError', 'description': "TypeError: Cannot read properties of null (reading 'click')\n    at <anonymous>:1:33", 'objectId': '8152455672773952796.1.2'}}
+## screen off
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at INACTIVE
+PASS screen off 4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.0] s
+PASS break and focus feel different [7, 11, 7, 11]
+   vibrator service:
+     createTime: 12-30 16:03:19.700, startTime: 12-30 16:03:19.703, endTime: 12-30 16:03:19.844, durationMs: 144, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}], repeat=-1}}, originalEffect: null, scale: 0.00, callerInfo: CallerInfo{ attrs=VibrationAttributes: Usage=ALARM Audio Usage=
+     createTime: 12-30 16:03:39.420, startTime: 12-30 16:03:39.421, endTime: 12-30 16:03:39.562, durationMs: 142, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}], repeat=-1}}, originalEffect: null, scale: 0.00, callerInfo: CallerInfo{ attrs=VibrationAttributes: Usage=ALARM Audio Usage=
+     createTime: 12-30 16:04:14.210, startTime: 12-30 16:04:14.210, endTime: 12-30 16:04:15.411, durationMs: 1201, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitu
+     createTime: 12-30 16:04:39.209, startTime: 12-30 16:04:39.209, endTime: 12-30 16:04:41.199, durationMs: 1990, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitu
+     createTime: 12-30 16:05:14.217, startTime: 12-30 16:05:14.218, endTime: 12-30 16:05:15.418, durationMs: 1201, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitu
+     createTime: 12-30 16:05:44.185, startTime: 12-30 16:05:44.185, endTime: 12-30 16:05:46.176, durationMs: 1991, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitu
+PASS phone accepted the vibrations 6 entries
+## app swiped away and its process ended
+   process after kill: ''
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at INACTIVE
+PASS app swiped away and its process ended 4 of 4 buzzes, late by [0.2, 0.0, 0.0, 0.0] s
+## phone on silent with Battery Saver
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at QUICK_DOZE_DELAY
+PASS phone on silent with Battery Saver 4 of 4 buzzes, late by [0.0, 0.0, 0.0, 0.1] s
+     createTime: 12-30 16:08:58.480, startTime: 12-30 16:08:58.480, endTime: 12-30 16:08:59.680, durationMs: 1200, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitu
+     createTime: 12-30 16:09:23.484, startTime: 12-30 16:09:23.484, endTime: 12-30 16:09:25.474, durationMs: 1990, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitu
+     createTime: 12-30 16:09:58.501, startTime: 12-30 16:09:58.501, endTime: 12-30 16:09:59.702, durationMs: 1201, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitu
+     createTime: 12-30 16:10:28.526, startTime: 12-30 16:10:28.527, endTime: 12-30 16:10:30.517, durationMs: 1991, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitude=0.0, frequencyHz=0.0, duration=130}, Step{amplitude=0.47058824, frequencyHz=0.0, duration=140}, Step{amplitu
+PASS phone accepted them on silent 16 entries
+## skip
+   screen: Asleep | deep sleep: Unable to go deep idle; stopped at INACTIVE
+PASS skip to break, then screen off 2 of 2 buzzes, late by [0.0, 0.0] s
+## pause
+   screen: Asleep | deep sleep: Now forced in to deep idle mode
+PASS paused, so no buzz 0 of 0 buzzes, late by [] s
+## screen on, app open
+PASS screen on: one buzz for each switch 2 of 2 buzzes, late by [0.0, 0.0] s
+PASS screen shows the right timer Round 2 of 2 00:29
+## restart
+   seconds left when back: -8
+PASS phone restarted in the middle 1 of 1 buzzes, late by [0.0] s
 
