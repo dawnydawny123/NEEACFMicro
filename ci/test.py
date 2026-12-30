@@ -35,7 +35,7 @@ try:
     say('## very fast taps'); p = fresh(); adb('logcat', '-c'); [(tap(p, x), time.sleep(.03)) for x in ['start', 'skip', 'start', 'start', 'skip', 'start'] * 25]; time.sleep(4)
     check('no crash after 150 fast taps', 'FATAL' not in adb('logcat', '-d', '-s', 'AndroidRuntime:E') and sh(f'pidof {PKG}').strip() != '')
     say('## closed by Android one second after Start, then opened again'); adb('root'); time.sleep(3); adb('wait-for-device'); p = fresh(); tap(p, 'start'); time.sleep(1); e = end(p)
-    sh('input keyevent KEYCODE_HOME'); sh(f'kill -9 $(pidof {PKG})'); time.sleep(2); p = launch(); check('timer is still running', abs(end(p) - e) < .01, f'{end(p)} vs {e}')
+    adb('logcat', '-c'); sh('input keyevent KEYCODE_HOME'); sh(f'kill -9 $(pidof {PKG})'); time.sleep(2); p = launch(); check('timer is still running', abs(end(p) - e) < .01, f'{end(p)} vs {e}')
     time.sleep(max(0, e + 5 - phone_now())); expect('and still buzzes', [e], buzzes()); p = Page(); time.sleep(2)
     p.js("document.getElementById('hist').scrollIntoView()"); time.sleep(1); shot('6_recent'); check('list of recent buzzes', 'on time' in p.js("document.getElementById('buzzes').innerText"), p.js("document.getElementById('buzzes').innerText.slice(0,60)"))
 

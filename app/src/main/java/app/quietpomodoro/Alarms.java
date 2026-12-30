@@ -28,12 +28,16 @@ import org.json.JSONObject;
  * 1. Every switch has a PendingIntent of its own (its time is part of the address). Setting the next switch can never
  *    change or cancel one that is just being delivered.
  * 2. A switch only counts as done once the vibrator was started for it, and never before its time.
- * 3. A second alarm follows 2 seconds later and buzzes only if the first did not.
+ * 3. Three triggers for each switch, and the first one to arrive buzzes: a timer inside the app (exact, while the phone is
+ *    awake), the alarm clock (wakes the phone; Android moves it when set less than 5 seconds ahead), and a second alarm
+ *    2 seconds later.
  */
 final class Alarms {
   static final String FIRE = "app.quietpomodoro.FIRE", PAUSE = "app.quietpomodoro.PAUSE";
   private static final String CHANNEL = "timer";
   private static final long BACKUP = 2_000;
+  private static final Handler main = new Handler(Looper.getMainLooper());
+  private static Runnable inside;
 
   private Alarms() {}
 
@@ -49,7 +53,7 @@ final class Alarms {
       // The page noticed the switch a moment before the alarm arrived. The alarm is on its way: leave it alone, and
       // step in only if it has not come after a second.
       JSONObject item = parse(p.getString("item", "{}"));
-      new Handler(Looper.getMainLooper()).postDelayed(() -> { fire(c, t, item, "app"); arm(c); }, 1_000);
+      main.postDelayed(() -> { fire(c, t, item, "app"); arm(c); }, 1_000);
     }
     arm(c);
   }
@@ -87,15 +91,19 @@ final class Alarms {
       long t = next == null ? 0 : next.getLong("t");
       if (before > now && before != t) for (int n = 0; n < 2; n++) am.cancel(pending(c, before, new JSONObject(), n)); // moved or paused
       p.edit().putLong("t", t).putString("item", next == null ? "{}" : next.toString()).commit();
+      if (inside != null) main.removeCallbacks(inside);
       if (next == null) {
         TimerService.hide();
         if (list != null && list.length() > 0) note(c, nm, label, null); else nm.cancel(2);
         return;
       }
+      JSONObject item = next;
+      main.postDelayed(inside = () -> { if (System.currentTimeMillis() >= t) fire(c, t, item, "inside"); arm(c); }, t - now + 5);
       boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
       // An alarm clock entry is the one kind that Android always runs on time, also in deep sleep.
-      if (exact) am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, open(c)), pending(c, t, next, 0));
-      else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pending(c, t, next, 0));
+      boolean leave = before == t && t - now < 6_000 && PendingIntent.getBroadcast(c, 1, address(c, t, 0), PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE) != null; // setting it again would make it late
+      if (exact && !leave) am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, open(c)), pending(c, t, next, 0));
+      else if (!exact) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pending(c, t, next, 0));
       if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t + BACKUP, pending(c, t, next, 1));
       note(c, nm, label, shown);
     } catch (JSONException e) { throw new IllegalStateException("bad plan", e); }
@@ -148,9 +156,12 @@ final class Alarms {
     } catch (JSONException e) { p.edit().remove("history").commit(); }
   }
 
+  private static Intent address(Context c, long t, int which) {
+    return new Intent(c, AlarmReceiver.class).setAction(FIRE).setData(Uri.parse("quiet:" + t + "/" + which)).addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+  }
+
   private static PendingIntent pending(Context c, long t, JSONObject item, int which) {
-    Intent i = new Intent(c, AlarmReceiver.class).setAction(FIRE).setData(Uri.parse("quiet:" + t + "/" + which)).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
-        .putExtra("t", t).putExtra("item", item.toString()).putExtra("from", which == 0 ? "alarm" : "backup");
+    Intent i = address(c, t, which).putExtra("t", t).putExtra("item", item.toString()).putExtra("from", which == 0 ? "alarm" : "backup");
     return PendingIntent.getBroadcast(c, 1, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
   }
 

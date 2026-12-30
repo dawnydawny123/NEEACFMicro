@@ -52,7 +52,7 @@ def fresh(**s):
     conf = dict(focus=35/60, short=25/60, long=30/60, rounds=2, feel='light', pat='two', warn=False, autoBreak=True, autoFocus=True, last='once', col='tomato')
     conf.update(s)
     t = dict(mode='focus', end=0, left=conf['focus']*6e4, dur=conf['focus']*6e4, round=1, day='', done=0, warned=False, seen=0)
-    p.js(f"(j=>{{localStorage.setItem('quiet-pomodoro-1',j);QuietApp.save&&QuietApp.save(j);location.reload()}})({json.dumps(json.dumps(dict(S=conf, T=t)))})"); time.sleep(4)
+    p.js("document.getElementById('reset').click()"); p.js(f"(j=>{{localStorage.setItem('quiet-pomodoro-1',j);QuietApp.save&&QuietApp.save(j);location.reload()}})({json.dumps(json.dumps(dict(S=conf, T=t)))})"); time.sleep(4)
     p = Page(); adb('logcat', '-c'); return p
 def tap(p, i): p.js(f"document.getElementById('{i}').click()")
 STATE = "JSON.parse((QuietApp.load&&QuietApp.load())||localStorage.getItem('quiet-pomodoro-1'))"
