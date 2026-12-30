@@ -21,7 +21,7 @@ def phone_now(): return float(sh('date +%s.%N').strip()[:14])
 class Page:
     """The app's screen, through the WebView's own debugging port."""
     def __init__(self):
-        for _ in range(40):
+        for _ in range(90):
             pid = sh(f'pidof {PKG}').strip()
             if pid:
                 adb('forward', 'tcp:9333', f'localabstract:webview_devtools_remote_{pid}')
@@ -29,8 +29,9 @@ class Page:
                     pages = json.load(urllib.request.urlopen('http://127.0.0.1:9333/json', timeout=5))
                     page = [p for p in pages if 'index.html' in p['url']]
                     if page:
-                        self.ws = websocket.create_connection(page[0]['webSocketDebuggerUrl'], suppress_origin=True, timeout=30); self.n = 0; return
-                except OSError: pass
+                        self.ws = websocket.create_connection(page[0]['webSocketDebuggerUrl'], suppress_origin=True, timeout=30); self.n = 0
+                        if self.js("document.readyState==='complete'&&!!document.getElementById('start')?.textContent"): time.sleep(1); return
+                except (OSError, RuntimeError, websocket.WebSocketException): pass
             time.sleep(1)
         raise RuntimeError('page did not open')
     def js(self, code):
@@ -52,7 +53,7 @@ def fresh(**s):
     conf = dict(focus=35/60, short=25/60, long=30/60, rounds=2, feel='light', pat='two', warn=False, autoBreak=True, autoFocus=True, last='once', col='tomato')
     conf.update(s)
     t = dict(mode='focus', end=0, left=conf['focus']*6e4, dur=conf['focus']*6e4, round=1, day='', done=0, warned=False, seen=0)
-    p.js(f"localStorage.setItem('quiet-pomodoro-1',{json.dumps(json.dumps(dict(S=conf, T=t)))});location.reload()"); time.sleep(3)
+    p.js(f"localStorage.setItem('quiet-pomodoro-1',{json.dumps(json.dumps(dict(S=conf, T=t)))});location.reload()"); time.sleep(4)
     p = Page(); adb('logcat', '-c'); return p
 def tap(p, i): p.js(f"document.getElementById('{i}').click()")
 def end(p): return p.js("JSON.parse(localStorage.getItem('quiet-pomodoro-1')).T.end")/1000
@@ -81,9 +82,9 @@ def basic(name, before=lambda: None, after_start=lambda: None):
 
 try:
     adb('install', '-r', '-g', APK, check=True)
-    p = launch(); shot('1_open'); tap(p, 'start'); time.sleep(1); shot('2_running'); sh('cmd statusbar expand-notifications'); time.sleep(2); shot('3_notification'); sh('cmd statusbar collapse'); tap(p, 'reset')
+    p = launch(); shot('1_open'); tap(p, 'start'); time.sleep(1); shot('2_running'); sh('cmd statusbar expand-notifications'); time.sleep(2); shot('3_notification'); sh('cmd statusbar collapse'); tap(p, 'reset'); p.js("document.getElementById('set').scrollIntoView()"); time.sleep(1); shot('5_settings')
 
-    got = basic('screen off, deep sleep')
+    got = basic('screen off')
     check('break and focus feel different', len(got) == 4 and len(got[0][1]) != len(got[1][1]), [len(x[1]) for x in got])
     v = vibrator(); say('   vibrator service:'); [say('    ', l[:400]) for l in v[-6:]]
     check('phone accepted the vibrations', v and not any('IGNORED' in l.upper() for l in v[-4:]), f'{len(v)} entries')
